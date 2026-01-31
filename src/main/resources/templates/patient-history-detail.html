@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Patient Medical History | HealEase</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+<link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+
+<style>
+    body, html {
+        height: 100%;
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Background Wrapper */
+    .main-wrapper {
+        background: url('/images/health-center-bg.jpg') no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Navigation Styling */
+    header {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .navbar-default {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        margin-bottom: 0;
+        border: none;
+    }
+
+    /* Centered Content Area */
+    .content-area {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+
+    .history-container {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        width: 100%;
+        max-width: 1200px;
+    }
+
+    /* Info Card Styling */
+    .patient-info-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.05);
+        border-top: 5px solid #a5c422;
+    }
+
+    .section-title h2 {
+        font-weight: 700;
+        color: #a5c422;
+        margin-top: 0;
+    }
+
+    .section-title hr {
+        width: 60px;
+        border-top: 4px solid #a5c422;
+        margin: 10px 0 30px;
+    }
+
+    /* Timeline Panels */
+    .panel-custom {
+        border-radius: 12px;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+    }
+
+    .panel-custom .panel-heading {
+        background-color: #a5c422 !important;
+        color: white;
+        border: none;
+        padding: 15px 20px;
+    }
+
+    .btn-custom-back {
+        border-radius: 30px;
+        padding: 10px 30px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+</style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <header>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 col-sm-5">
+                        <p>Welcome to the Doctor Administration Portal</p>
+                    </div>
+                    <div class="col-md-8 col-sm-7 text-align-right">
+                        <span class="phone-icon"><i class="fa fa-phone"></i> 010-060-0160</span>
+                        <span class="date-icon"><i class="fa fa-calendar-plus-o"></i> 6:00 AM - 10:00 PM (Mon-Fri)</span>
+                        <span class="email-icon"><i class="fa fa-envelope-o"></i> <a href="#">info@HealEase.com</a></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="navbar navbar-default navbar-static-top" role="navigation">
+            <div class="container">
+                <div class="navbar-header">
+                    <button class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                        <span class="icon icon-bar"></span>
+                        <span class="icon icon-bar"></span>
+                        <span class="icon icon-bar"></span>
+                    </button>
+                    <a th:href="@{/doctor/dashboard}" class="navbar-brand"><i class="fa fa-h-square"></i>ealEase</a>
+                </div>
+                <div class="collapse navbar-collapse">
+                    <ul class="nav navbar-nav navbar-right">
+                        <li><a th:href="@{/doctor/dashboard}">Home</a></li>
+                        <li><a th:href="@{/doctor/appointments}">My Appointments</a></li>
+                        <li><a th:href="@{/doctor/patients}">Patient Records</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="content-area">
+            <div class="history-container">
+                <div class="row">
+                    <div class="col-md-4 col-sm-5">
+                        <div class="patient-info-card">
+                            <h3 th:text="${patient.name}" style="color: #a5c422; font-weight: 700;"></h3>
+                            <p><strong>Age:</strong> <span th:text="${patient.age}"></span></p>
+                            <p><strong>Gender:</strong> <span th:text="${patient.gender}"></span></p>
+                            <p><strong>Contact:</strong> <span th:text="${patient.contactNumber}"></span></p>
+                            <p><strong>Address:</strong> <span th:text="${patient.address}"></span></p>
+                            <hr>
+                            <a th:href="@{/doctor/patients}" class="btn btn-default btn-block btn-custom-back">Back to Directory</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8 col-sm-7">
+                        <div class="section-title">
+                            <h2>Medical History Timeline</h2>
+                            <hr>
+                        </div>
+
+                        <div th:each="record : ${records}" class="panel panel-default panel-custom">
+                            <div class="panel-heading">
+                                <strong th:text="${#temporals.format(record.visitDate, 'dd MMM yyyy')}"></strong> 
+                                <span class="pull-right">Record ID: #<span th:text="${record.recordId}"></span></span>
+                            </div>
+                            <div class="panel-body">
+                                <h4 style="color: #a5c422;"><strong>Diagnosis</strong></h4>
+                                <p th:text="${record.diagnosis}"></p>
+                                <hr>
+                                <h4 style="color: #a5c422;"><strong>Prescription</strong></h4>
+                                <p th:text="${record.prescription}"></p>
+                            </div>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(records)}" class="alert alert-warning">
+                            <i class="fa fa-info-circle"></i> No prior medical records found for this patient.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/jquery.js}"></script>
+    <script th:src="@{/js/bootstrap.min.js}"></script>
+</body>
+</html>

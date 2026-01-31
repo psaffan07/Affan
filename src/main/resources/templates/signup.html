@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HealEase — Sign Up</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+	rel="stylesheet" />
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+	rel="stylesheet" />
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+:root {
+	--mt-primary: #a5c422;
+	--mt-dark: #393939;
+}
+
+body {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: linear-gradient(rgba(255, 255, 255, 0.5),
+		rgba(255, 255, 255, 0.5)), url("/images/Bg-Image.jpg");
+	background-size: cover;
+	background-position: center;
+	background-attachment: fixed;
+}
+
+main {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem 0;
+}
+
+.signup-container {
+	width: 100%;
+	max-width: 500px;
+}
+
+.card.custom-card {
+	border-radius: 1.25rem;
+	overflow: hidden;
+	background: white;
+	box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.2);
+}
+
+.form-control, .form-select {
+	padding: 0.7rem 1rem;
+	border-radius: 0.5rem;
+}
+
+.btn-primary {
+	background-color: var(--mt-primary);
+	border: none;
+	padding: 0.75rem;
+	font-weight: 600;
+}
+
+.btn-primary:hover {
+	background-color: #8ea81d;
+}
+
+.text-primary {
+	color: var(--mt-primary) !important;
+}
+
+.bg-primary {
+	background-color: var(--mt-primary) !important;
+}
+</style>
+</head>
+<body>
+	<nav class="navbar navbar-expand-lg border-bottom bg-white">
+		<div class="container py-2">
+			<a class="navbar-brand fw-bold"> <i
+				class="fa fa-h-square text-primary" aria-hidden="true"></i><span
+				class="text-dark fw-bold">ealEase</span>
+			</a>
+		</div>
+	</nav>
+
+
+	<main class="container">
+		<div class="signup-container">
+			<div class="card custom-card">
+				<div class="bg-primary p-3 text-center text-white">
+					<h2 class="h3 mb-0">Create Account</h2>
+					<p class="small mb-0">Join HealEase Today</p>
+				</div>
+				<div class="card-body p-4">
+					<form id="signupForm" th:action="@{/signup}"
+						th:object="${patientForm}" method="post" class="needs-validation"
+						novalidate>
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label class="form-label fw-semibold">Full Name</label> <input
+									type="text" class="form-control" th:field="*{name}"
+									placeholder="Enter your Name" required pattern="[a-zA-Z\s]+"
+									title="Please enter only letters and spaces."
+									oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label class="form-label fw-semibold">Email</label> <input
+									type="email" class="form-control" th:field="*{email}"
+									placeholder="name@example.com" required autocomplete="email">
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Phone Number</label>
+							<div class="input-group">
+								<span class="input-group-text">+91</span> <input type="tel"
+									class="form-control" th:field="*{contactNumber}"
+									pattern="[6-9][0-9]{9}" placeholder="10-digit number" required>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md-4 mb-3">
+								<label class="form-label fw-semibold">Age</label> <input
+									type="number" class="form-control" th:field="*{age}" min="1"
+									max="120" required>
+							</div>
+							<div class="col-md-8 mb-3">
+								<label class="form-label fw-semibold">Gender</label> <select
+									class="form-select" th:field="*{gender}" required>
+									<option value="">Select...</option>
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+									<option value="Other">Other</option>
+								</select>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label class="form-label fw-semibold">Password</label> <input
+									type="password" class="form-control" id="password"
+									th:field="*{password}" required autocomplete="new-password">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label class="form-label fw-semibold">Confirm Password</label> <input
+									type="password" class="form-control" id="confirmPassword"
+									name="confirmPassword" required autocomplete="new-password">
+							</div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Address</label>
+							<textarea class="form-control" th:field="*{address}" rows="2"
+								required></textarea>
+						</div>
+
+						<button type="submit"
+							class="btn btn-primary w-100 mb-3 text-white">Create My
+							Account</button>
+
+						<div class="text-center">
+							<p class="small text-muted mb-0">
+								Already have an account? <a th:href="@{/login}"
+									class="text-primary fw-bold text-decoration-none">Sign In</a>
+							</p>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<script>
+    (function () {
+      'use strict'
+      var forms = document.querySelectorAll('.needs-validation')
+      Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          // Add basic client-side check for password matching
+          var password = document.getElementById('password').value;
+          var confirmPassword = document.getElementById('confirmPassword').value;
+ 
+          if (password !== confirmPassword) {
+              event.preventDefault();
+              event.stopPropagation();
+              alert("Passwords do not match.");
+              // You might want to add better error handling here (e.g., Bootstrap validation feedback)
+          }
+ 
+          if (!form.checkValidity()) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+          form.classList.add('was-validated')
+        }, false)
+      })
+    })()
+  </script>
+</body>
+</html>

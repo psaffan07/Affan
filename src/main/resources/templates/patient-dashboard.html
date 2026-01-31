@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Patient Portal - HealEase</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, maximum-scale=1">
+
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+<link rel="stylesheet" th:href="@{/css/animate.css}">
+<link rel="stylesheet" th:href="@{/css/owl.carousel.css}">
+<link rel="stylesheet" th:href="@{/css/owl.theme.default.min.css}">
+<link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+
+<style>
+/* Payment Modal */
+html {
+	scroll-behavior: smooth;
+}
+
+.modal-content {
+	border-radius: 4px;
+	border: none;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+	background: #a5c422;
+	color: #ffffff;
+	padding: 20px;
+	border-bottom: none;
+}
+
+.modal-header .close {
+	color: #fff;
+	opacity: 0.8;
+	text-shadow: none;
+}
+
+.modal-header .close:hover {
+	opacity: 1;
+}
+
+.payment-summary-box {
+	background: #f4f4f4;
+	padding: 15px;
+	border-left: 4px solid #a5c422;
+	margin-bottom: 20px;
+}
+
+.payment-total {
+	font-size: 24px;
+	font-weight: bold;
+	color: #393939;
+}
+
+.payment-total span {
+	color: #a5c422;
+}
+
+.btn-pay-confirm {
+	background: #a5c422;
+	color: white;
+	font-weight: 600;
+	border: none;
+	padding: 10px 30px;
+	border-radius: 50px;
+	transition: all 0.3s ease;
+}
+
+.btn-pay-confirm:hover {
+	background: #393939;
+	color: white;
+}
+
+/* Receipt Modal */
+#receiptModal .modal-header {
+	background: #393939;
+} /* Dark header for receipt */
+.receipt-body {
+	padding: 30px;
+	text-align: center;
+}
+
+.success-icon {
+	font-size: 50px;
+	color: #a5c422;
+	margin-bottom: 20px;
+}
+
+.bill-details {
+	text-align: left;
+	background: #fcfcfc;
+	border: 1px dashed #ccc;
+	padding: 20px;
+	margin-top: 20px;
+	border-radius: 5px;
+}
+
+.bill-row {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 10px;
+	border-bottom: 1px solid #eee;
+	padding-bottom: 5px;
+}
+
+.bill-label {
+	font-weight: bold;
+	color: #555;
+}
+
+.bill-value {
+	color: #333;
+}
+
+.paid-stamp {
+	color: #a5c422;
+	font-weight: 900;
+	font-size: 18px;
+	text-transform: uppercase;
+	border: 2px solid #a5c422;
+	padding: 5px 10px;
+	display: inline-block;
+	transform: rotate(-10deg);
+	margin-top: 15px;
+}
+</style>
+</head>
+<body id="top" data-spy="scroll" data-target=".navbar-collapse"
+	data-offset="50">
+
+	<div class="modal fade" id="paymentModal" tabindex="-1" role="dialog"
+		data-backdrop="static">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal">
+						<span>&times;</span>
+					</button>
+					<h3 class="modal-title">
+						<i class="fa fa-credit-card"></i> Secure Payment
+					</h3>
+				</div>
+				<div class="modal-body">
+					<div class="payment-summary-box">
+						<div class="row">
+							<div class="col-md-6">
+								<small>DEPARTMENT</small><br> <strong id="payDept"></strong>
+							</div>
+							<div class="col-md-6">
+								<small>DOCTOR</small><br> <strong id="payDoc"></strong>
+							</div>
+						</div>
+						<hr style="margin: 10px 0;">
+						<div class="payment-total pull-right">
+							Total: <span id="payAmount"></span>
+						</div>
+					</div>
+					<form id="payment-credentials-form">
+						<div class="form-group">
+							<label>Card Number</label>
+							<div class="input-group">
+								<input type="text" id="cardNum" class="form-control"
+									maxlength="19" placeholder="0000 0000 0000 0000"> <span
+									class="input-group-addon"><i class="fa fa-lock"></i></span>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<input type="text" id="expiry" class="form-control"
+									maxlength="5" placeholder="MM / YY">
+							</div>
+							<div class="col-md-6">
+								<input type="password" id="cvv" class="form-control" maxlength="3"
+									placeholder="CVV" inputmode="numeric"
+									oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+							</div>
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+					<button type="button" class="btn btn-pay-confirm"
+						onclick="validateAndPay()">Pay & Confirm Booking</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="receiptModal" tabindex="-1" role="dialog"
+		data-backdrop="static">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3 class="modal-title">Payment Receipt</h3>
+				</div>
+				<div class="modal-body receipt-body">
+					<i class="fa fa-check-circle success-icon"></i>
+					<h3 style="color: #333; margin-top: 0;">Payment Successful!</h3>
+					<p>Your appointment has been confirmed.</p>
+
+					<div class="bill-details">
+						<div class="bill-row">
+							<span class="bill-label">Patient Name:</span> <span
+								class="bill-value" id="recName"></span>
+						</div>
+						<div class="bill-row">
+							<span class="bill-label">Email:</span> <span class="bill-value"
+								id="recEmail"></span>
+						</div>
+						<div class="bill-row">
+							<span class="bill-label">Doctor:</span> <span class="bill-value"
+								id="recDoc"></span>
+						</div>
+						<div class="bill-row">
+							<span class="bill-label">Department:</span> <span
+								class="bill-value" id="recDept"></span>
+						</div>
+						<div class="bill-row">
+							<span class="bill-label">Date:</span> <span class="bill-value"
+								id="recDate"></span>
+						</div>
+						<div class="bill-row"
+							style="border-bottom: none; margin-bottom: 0;">
+							<span class="bill-label">Amount Paid:</span> <span
+								class="bill-value" style="font-weight: bold; color: #a5c422;"
+								id="recAmount"></span>
+						</div>
+					</div>
+
+					<div class="paid-stamp">BILL PAID</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-success btn-block"
+						style="background: #a5c422; border: none;"
+						onclick="submitRealForm()">Finish & Go to Dashboard</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<header>
+		<div class="container">
+			<div class="row">
+				<div class="col-md-4 col-sm-5">
+					<p>Welcome to a Professional Health Care</p>
+				</div>
+				<div class="col-md-8 col-sm-7 text-align-right">
+					<span class="phone-icon"><i class="fa fa-phone"></i>
+						010-060-0160</span> <span class="date-icon"><i
+						class="fa fa-calendar-plus-o"></i> 6:00 AM - 10:00 PM (Mon-Fri)</span> <span
+						class="email-icon"><i class="fa fa-envelope-o"></i> <a
+						href="#">info@HealEase.com</a></span>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<section class="navbar navbar-default navbar-static-top"
+		role="navigation">
+		<div class="container">
+			<div class="navbar-header">
+				<button class="navbar-toggle" data-toggle="collapse"
+					data-target=".navbar-collapse">
+					<span class="icon icon-bar"></span> <span class="icon icon-bar"></span>
+					<span class="icon icon-bar"></span>
+				</button>
+				<a href="#" class="navbar-brand"><i class="fa fa-h-square"></i>ealEase</a>
+			</div>
+			<div class="collapse navbar-collapse">
+				<ul class="nav navbar-nav navbar-right">
+					<li><a href="#top" class="smoothScroll">Home</a></li>
+					<li><a href="#about" class="smoothScroll">About Us</a></li>
+
+					<li><a th:href="@{/my-appointments}">My Appointments</a></li>
+
+					<li><a href="#team" class="smoothScroll">Doctors</a></li>
+					<li><a th:href="@{/my-bills}">My Bills</a></li>
+					<li><a href="#news" class="smoothScroll">News</a></li>
+
+					<li class="appointment-btn"><a href="#appointment">Make an
+							appointment</a></li>
+
+
+					<li>
+						<form th:action="@{/logout}" method="post"
+							style="display: inline;">
+							<button type="submit" class="btn-link nav-link"
+								style="padding: 15px; border: none; background: none;">Logout</button>
+						</form>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<section id="home" class="slider" data-stellar-background-ratio="0.5">
+		<div class="container">
+			<div class="row">
+				<div class="owl-carousel owl-theme">
+					<div class="item item-first">
+						<div class="caption">
+							<div class="col-md-offset-1 col-md-10">
+								<h3>Let's make your life happier</h3>
+								<h1>Healthy Living</h1>
+								<a href="#team" class="section-btn btn btn-default smoothScroll">Meet
+									Our Doctors</a>
+							</div>
+						</div>
+					</div>
+					<div class="item item-second">
+						<div class="caption">
+							<div class="col-md-offset-1 col-md-10">
+								<h3>Aenean luctus lobortis tellus</h3>
+								<h1>New Lifestyle</h1>
+								<a href="#about"
+									class="section-btn btn btn-default btn-gray smoothScroll">More
+									About Us</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="about">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-6 col-sm-6">
+					<div class="about-info">
+						<h2 class="wow fadeInUp" data-wow-delay="0.6s">
+							Welcome to Your <i class="fa fa-h-square"></i>ealEase
+						</h2>
+						<div class="wow fadeInUp" data-wow-delay="0.8s">
+							<p>Dedicated to Your Vitality and Lifelong Wellness We offer
+								personalized care strategies designed to harmonize your physical
+								and mental well-being. Our expert team ensures every visit
+								provides the clarity and support you need for a balanced life.</p>
+							<p>Advanced Care Tailored to Your Unique Needs Our facility
+								combines modern techniques with a compassionate approach to
+								healing. We focus on sustainable results, helping you maintain
+								peak performance and long-term health through every stage of
+								life.</p>
+						</div>
+						<figure class="profile wow fadeInUp" data-wow-delay="1s">
+							<img th:src="@{/images/author-image.jpg}" class="img-responsive"
+								alt="">
+							<figcaption>
+								<h3>Dr. Neil Jackson</h3>
+								<p>General Principal</p>
+							</figcaption>
+						</figure>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="team" data-stellar-background-ratio="1">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-12 col-sm-12">
+					<div class="section-title wow fadeInUp" data-wow-delay="0.1s">
+						<h2>Our Doctors</h2>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="team-thumb wow fadeInUp" data-wow-delay="0.2s">
+						<img th:src="@{/images/team-image1.jpg}" class="img-responsive"
+							alt="">
+						<div class="team-info">
+							<h3>Nate Baston</h3>
+							<p>General Principal</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="team-thumb wow fadeInUp" data-wow-delay="0.4s">
+						<img th:src="@{/images/team-image2.jpg}" class="img-responsive"
+							alt="">
+						<div class="team-info">
+							<h3>Jason Stewart</h3>
+							<p>Cardiology</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="team-thumb wow fadeInUp" data-wow-delay="0.6s">
+						<img th:src="@{/images/team-image3.jpg}" class="img-responsive"
+							alt="">
+						<div class="team-info">
+							<h3>Miasha Nakahara</h3>
+							<p>Dental</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="news" data-stellar-background-ratio="2.5">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-12 col-sm-12">
+					<div class="section-title wow fadeInUp" data-wow-delay="0.1s">
+						<h2>Latest News</h2>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="news-thumb wow fadeInUp" data-wow-delay="0.4s">
+						<img th:src="@{/images/news-image1.jpg}" class="img-responsive"
+							alt="">
+						<div class="news-info">
+							<span>March 08, 2018</span>
+							<h3>About Amazing Technology</h3>
+							<p>Maecenas risus neque, placerat volutpat tempor ut,
+								vehicula et felis.</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="news-thumb wow fadeInUp" data-wow-delay="0.6s">
+						<img th:src="@{/images/news-image2.jpg}" class="img-responsive"
+							alt="">
+						<div class="news-info">
+							<span>February 20, 2018</span>
+							<h3>Introducing a new healing process</h3>
+							<p>Fusce vel sem finibus, rhoncus massa non, aliquam velit.
+								Nam et est ligula.</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="news-thumb wow fadeInUp" data-wow-delay="0.8s">
+						<img th:src="@{/images/news-image3.jpg}" class="img-responsive"
+							alt="">
+						<div class="news-info">
+							<span>January 27, 2018</span>
+							<h3>Review Annual Medical Research</h3>
+							<p>Vivamus non nulla semper diam cursus maximus. Pellentesque
+								dignissim.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section id="appointment">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-6 col-sm-6">
+					<img th:src="@{/images/appointment-image.jpg}"
+						class="img-responsive">
+				</div>
+				<div class="col-md-6 col-sm-6">
+					<form id="appointment-form" method="post"
+						th:action="@{/make-appointment}" th:object="${appointment}"
+						onsubmit="return openPaymentModal(event)">
+						<div class="section-title">
+							<h2>Make an appointment</h2>
+						</div>
+						<div th:if="${param.success}" class="alert alert-success">Appointment
+							Saved Successfully!</div>
+
+						<div class="col-md-6 mb-3">
+							<label class="form-label fw-semibold">Name</label> <input
+								type="text" id="inpName" class="form-control"
+								th:field="*{patient.name}" placeholder="Enter your Name" required
+								pattern="[a-zA-Z\s]+"
+								title="Please enter only letters and spaces."
+								oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
+						</div>
+
+						<div class="col-md-6 col-sm-6">
+							<label>Email</label> <input type="email"
+								th:field="*{patient.email}" id="inpEmail" class="form-control"
+								placeholder="Your Email" required>
+						</div>
+
+						<div class="col-md-6 col-sm-6">
+							<label>Select Department</label> <select class="form-control"
+								id="inpDept" th:field="*{category}" required>
+								<option value="1">General Health (Dr. Nate Baston)</option>
+								<option value="2">Cardiology (Dr. Jason Stewart)</option>
+								<option value="3">Dental (Dr. Miasha Nakahara)</option>
+							</select>
+						</div>
+
+						<div class="col-md-6 col-sm-6">
+							<label>Select Date</label> <input type="date" id="inpDate"
+								th:field="*{appointmentDate}" class="form-control" required>
+						</div>
+
+						<div class="col-md-6 col-sm-6">
+							<label>Select Time</label> <input type="time" id="inpTime"
+								th:field="*{timeSlot}" class="form-control" required>
+						</div>
+
+						<div class="col-md-12 col-sm-12">
+							<label>Phone Number</label> 
+							<input type="tel"
+								th:field="*{patient.contactNumber}" class="form-control"
+								placeholder="Phone" required pattern="[0-9]{10}" maxlength="10"
+								title="Please enter a valid 10-digit phone number"
+								oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+
+							<textarea class="form-control" rows="5" th:field="*{message}"
+								placeholder="What are your Symptoms!??"></textarea>
+
+							<button type="submit" class="form-control" id="cf-submit">Submit
+								Appointment</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</section>
+	<br>
+	<section id="google-map">
+		<iframe
+			src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3807.155601969832!2d78.3326163!3d17.404318699999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9563802edc91%3A0xb580030adf967147!2sGAR%20Infobahn%20Tower%205!5e0!3m2!1sen!2sin!4v1766034477551!5m2!1sen!2sin"
+			width="100%" height="350" frameborder="0" style="border: 0"
+			allowfullscreen></iframe>
+	</section>
+
+	<footer id="footer" data-stellar-background-ratio="5">
+		<div class="container">
+			<div class="row">
+
+				<div class="col-md-4 col-sm-4">
+					<div class="footer-thumb">
+						<h4 class="wow fadeInUp" data-wow-delay="0.4s">Contact Info</h4>
+						<p>Our support team is available to assist with your patient
+							portal, medical records, or billing inquiries. Reach out to
+							ensure your health management remains seamless and efficient.</p>
+						<div class="contact-info">
+							<p>
+								<i class="fa fa-phone"></i> 010-070-0170
+							</p>
+							<p>
+								<i class="fa fa-envelope-o"></i> <a href="#">info@HealEase.com</a>
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4 col-sm-4">
+					<div class="footer-thumb">
+						<h4 class="wow fadeInUp" data-wow-delay="0.4s">Latest News</h4>
+						<div class="latest-stories">
+							<div class="stories-image">
+								<a href="#"><img src="/images/news-image3.jpg"
+									class="img-responsive" alt=""></a>
+							</div>
+							<div class="stories-info">
+								<a th:href="@{/news-detail}"><h5>Review Annual Medical
+										Research</h5></a> <span>March 08, 2018</span>
+							</div>
+						</div>
+
+						<div class="latest-stories">
+							<div class="stories-image">
+								<a href="#"><img src="/images/team-image2.jpg"
+									class="img-responsive" alt=""></a>
+							</div>
+							<div class="stories-info">
+								<a th:href="@{/news-detail2}"><h5>New Healing Process</h5></a> <span>February
+									20, 2018</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4 col-sm-4">
+					<div class="footer-thumb">
+						<div class="opening-hours">
+							<h4 class="wow fadeInUp" data-wow-delay="0.4s">Opening Hours</h4>
+							<p>
+								Monday - Friday <span>06:00 AM - 10:00 PM</span>
+							</p>
+							<p>
+								Saturday <span>09:00 AM - 08:00 PM</span>
+							</p>
+							<p>
+								Sunday <span>Closed</span>
+							</p>
+						</div>
+
+						<ul class="social-icon">
+							<li><a href="https://www.facebook.com/tooplate"
+								class="fa fa-facebook-square" attr="facebook icon"></a></li>
+							<li><a href="#" class="fa fa-twitter"></a></li>
+							<li><a href="#" class="fa fa-instagram"></a></li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="col-md-12 col-sm-12 border-top">
+					<div class="col-md-4 col-sm-6">
+						<div class="copyright-text">
+							<p>Copyright © 2026 HealEase GenC</p>
+						</div>
+					</div>
+					<div class="col-md-6 col-sm-6">
+						<div class="footer-link">
+							<a href="#">Laboratory Tests</a> <a href="#">Departments</a> <a
+								href="#">Insurance Policy</a> <a href="#">Careers</a>
+						</div>
+					</div>
+					<div class="col-md-2 col-sm-2 text-align-center">
+						<div class="angle-up-btn">
+							<a href="#top" class="smoothScroll wow fadeInUp"
+								data-wow-delay="1.2s"><i class="fa fa-angle-up"></i></a>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</footer>
+
+	<script th:src="@{/js/jquery.js}"></script>
+	<script th:src="@{/js/bootstrap.min.js}"></script>
+	<script th:src="@{/js/jquery.sticky.js}"></script>
+	<script th:src="@{/js/jquery.stellar.min.js}"></script>
+	<script th:src="@{/js/wow.min.js}"></script>
+	<script th:src="@{/js/smoothscroll.js}"></script>
+	<script th:src="@{/js/owl.carousel.min.js}"></script>
+	<script th:src="@{/js/custom.js}"></script>
+
+	<script th:src="@{/js/jquery.js}"></script>
+	<script th:src="@{/js/bootstrap.min.js}"></script>
+
+	<script>
+		let currentDept, currentDate, currentDoc, currentPrice;
+ 
+		// Step 1: Triggered by Main Form Submit
+		async function openPaymentModal(event) {
+    // 1. Prevent the form from submitting immediately
+    event.preventDefault();
+ 
+    const selectedDate = document.getElementById("inpDate").value;
+    const selectedTime = document.getElementById("inpTime").value;
+ 
+    // Basic validation to ensure user picked date/time
+    if (!selectedDate || !selectedTime) {
+        alert("Please select both a date and a time.");
+        return false;
+    }
+ 
+    // 2. DATABASE CHECK VIA AJAX
+    try {
+        // Construct the URL using Thymeleaf syntax for the context path
+        const url = `[[@{/check-availability}]]?date=${selectedDate}&time=${selectedTime}`;
+        
+        const response = await fetch(url);
+        
+        // If server returns 404, 403, or 500, throw error to catch block
+        if (!response.ok) {
+            throw new Error(`Server returned status: ${response.status}`);
+        }
+ 
+        const isAvailable = await response.json();
+ 
+        if (!isAvailable) {
+            alert("This time slot is unavailable. Please choose a time at least 30 minutes away from existing bookings.");
+            return false; // Stop right here
+        }
+    } catch (error) {
+        console.error("Connection Error:", error);
+        alert("Unable to verify availability. Please try again later.");
+        return false; // Stop if the check fails
+    }
+ 
+    // 3. PROCEED TO PAYMENT MODAL (Only if available)
+    const deptSelect = document.getElementById("inpDept");
+    const selectedOptionText = deptSelect.options[deptSelect.selectedIndex].text;
+ 
+    currentDept = selectedOptionText.split(' (')[0];
+    currentDate = selectedDate;
+ 
+    const selectedValue = deptSelect.value;
+    if (selectedValue === "2") {
+        currentDoc = "Dr. Jason Stewart";
+        currentPrice = "₹1,500.00";
+    } else if (selectedValue === "3") {
+        currentDoc = "Dr. Miasha Nakahara";
+        currentPrice = "₹1,000.00";
+    } else {
+        currentDoc = "Dr. Nate Baston";
+        currentPrice = "₹500.00";
+    }
+ 
+    // Update Modal UI
+    document.getElementById("payDept").innerText = currentDept;
+    document.getElementById("payDoc").innerText = currentDoc;
+    document.getElementById("payAmount").innerText = currentPrice;
+ 
+    // Show the Payment Modal
+    $('#paymentModal').modal('show');
+    
+    return false;
+}
+ 
+		// Step 2: Validate Payment Credentials (THE GUARDRAIL)
+function validateAndPay() {
+    // 1. Get values and clean them
+    const cardNum = document.getElementById("cardNum").value.replace(/\s/g, '');
+    const expiry = document.getElementById("expiry").value.trim();
+    const cvv = document.getElementById("cvv").value.trim();
+ 
+    // 2. Validate Card Number (Must be strictly 16 digits)
+    if (!/^\d{16}$/.test(cardNum)) {
+        alert("Please enter a valid 16-digit card number.");
+        document.getElementById("cardNum").focus();
+        return; 
+    }
+ 
+    // 3. Validate Expiry Date
+    // Regex matches MM/YY format (01-12) / (00-99)
+    const expiryRegex = /^(0[1-9]|1[0-2])\/(\d{2})$/;
+    const match = expiry.match(expiryRegex);
+ 
+    if (!match) {
+        alert("Please enter a valid expiry date in MM/YY format.");
+        document.getElementById("expiry").focus();
+        return;
+    }
+ 
+    // Parse Month and Year
+    const expMonth = parseInt(match[1], 10);
+    const expYear = parseInt(match[2], 10) + 2000; // Assume 2000s (e.g., 25 -> 2025)
+ 
+    // Get Current Date
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1; // getMonth() returns 0-11
+    const currentYear = now.getFullYear();
+ 
+    // Check if Expired
+    if (expYear < currentYear || (expYear === currentYear && expMonth < currentMonth)) {
+        alert("This card has expired. Please use a valid card.");
+        document.getElementById("expiry").focus();
+        return;
+    }
+ 
+    // 4. Validate CVV (Must be strictly 3 digits, NO alphabets)
+    if (!/^\d{3}$/.test(cvv)) {
+        alert("Please enter a valid 3-digit CVV containing only numbers.");
+        document.getElementById("cvv").focus();
+        return;
+    }
+ 
+    // 5. Success
+    showReceipt();
+}
+ 
+		// Step 3: Show Success Receipt
+		function showReceipt() {
+			$('#paymentModal').modal('hide');
+ 
+			document.getElementById("recName").innerText = document
+					.getElementById("inpName").value;
+			document.getElementById("recEmail").innerText = document
+					.getElementById("inpEmail").value;
+			document.getElementById("recDept").innerText = currentDept;
+			document.getElementById("recDoc").innerText = currentDoc;
+			document.getElementById("recDate").innerText = currentDate;
+			document.getElementById("recAmount").innerText = currentPrice;
+ 
+			setTimeout(function() {
+				$('#receiptModal').modal('show');
+			}, 500);
+		}
+ 
+		// Step 4: Final Submission
+		function submitRealForm() {
+			document.getElementById("appointment-form").submit();
+		}
+ 
+		// Card Formatting Logic
+		$(document).ready(
+				function() {
+					// Set min date to today
+					document.getElementById('inpDate').setAttribute('min',
+							new Date().toISOString().split('T')[0]);
+ 
+					// Space every 4 digits in card number
+					document.getElementById('cardNum').addEventListener(
+							'input',
+							function(e) {
+								e.target.value = e.target.value.replace(
+										/[^\d]/g, '').replace(/(.{4})/g, '$1 ')
+										.trim();
+							});
+ 
+					// Auto-slash for expiry
+					document.getElementById('expiry').addEventListener(
+							'input',
+							function(e) {
+								let val = e.target.value.replace(/[^\d]/g, '');
+								if (val.length >= 2) {
+									val = val.substring(0, 2) + '/'
+											+ val.substring(2, 4);
+								}
+								e.target.value = val;
+							});
+				});
+	</script>
+
+</body>
+</html>

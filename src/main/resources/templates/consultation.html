@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Consultation - HealEase</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+</head>
+<body style="background: #f9f9f9; padding-top: 50px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <div class="card" style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <h2 style="color: #a5c422;">Patient Consultation</h2>
+                    <hr>
+                    <p><strong>Patient Name:</strong> <span th:text="${appointment.patient.name}"></span></p>
+                    <p><strong>Reason for Visit:</strong> <span th:text="${appointment.message}"></span></p>
+                    
+                    <form th:action="@{/doctor/sa ve-consultation}" method="post">
+                        <input type="hidden" name="patientId" th:value="${appointment.patient.patientId}">
+                        <input type="hidden" name="appointmentId" th:value="${appointment.appointmentId}">
+ 
+                        <div class="form-group">
+                            <label>Diagnosis:</label>
+                            <textarea name="diagnosis" class="form-control" rows="3" required placeholder="Enter diagnosis here..."></textarea>
+                        </div>
+ 
+                        <div class="form-group">
+                            <label>Treatment / Prescription:</label>
+                            <textarea name="treatment" class="form-control" rows="4" required placeholder="Enter medicines and instructions..."></textarea>
+                        </div>
+ 
+                        <button type="submit" class="btn btn-success" style="background: #a5c422; border: none; padding: 10px 30px;">
+                            Complete Consultation & Save Record
+                        </button>
+                        <a th:href="@{/doctor/appointments}" class="btn btn-default">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+ 

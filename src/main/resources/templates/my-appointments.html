@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>My Appointments | HealEase</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+ 
+<style>
+body, html {
+	height: 100%;
+	margin: 0;
+	font-family: 'Poppins', sans-serif;
+}
+ 
+/* Background Wrapper */
+.main-wrapper {
+	background: url('/images/health-center-bg.jpg') no-repeat center center
+		fixed;
+	background-size: cover;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+ 
+/* Navigation Styling */
+header {
+	background: rgba(255, 255, 255, 0.9);
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+ 
+.navbar-default {
+	background: rgba(255, 255, 255, 0.8);
+	backdrop-filter: blur(10px);
+	margin-bottom: 0;
+	border: none;
+}
+ 
+/* Centered Content Area */
+.content-area {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 40px 20px;
+}
+ 
+.appointment-container {
+	background: rgba(255, 255, 255, 0.85);
+	backdrop-filter: blur(20px);
+	-webkit-backdrop-filter: blur(20px);
+	padding: 40px;
+	border-radius: 20px;
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+	border: 1px solid rgba(255, 255, 255, 0.4);
+	width: 100%;
+	max-width: 1100px;
+}
+ 
+/* Table Green Theme */
+.section-title h2 {
+	font-weight: 700;
+	color: #a5c422;
+}
+ 
+.section-title hr {
+	width: 60px;
+	border-top: 4px solid #a5c422;
+	margin: 10px auto 30px;
+}
+ 
+.table-responsive {
+	border-radius: 12px;
+	overflow: hidden;
+	background: white;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+ 
+.table thead.bg-green-theme {
+	background-color: #a5c422 !important;
+	color: white;
+}
+ 
+.table-hover tbody tr:hover {
+	background-color: rgba(46, 204, 113, 0.05);
+}
+ 
+.label-success {
+	background-color: #2ecc71;
+	padding: 6px 12px;
+	border-radius: 4px;
+}
+ 
+.btn-info {
+	background-color: #4db6ac;
+	border-color: #4db6ac;
+}
+ 
+.btn-info:hover {
+	background-color: #00897b;
+}
+ 
+.btn-custom-back {
+	margin-top: 25px;
+	border-radius: 30px;
+	padding: 10px 30px;
+	font-weight: 600;
+	transition: 0.3s;
+}
+ 
+/* Logout Button Alignment */
+.logout-btn {
+	padding: 15px;
+	border: none;
+	background: none;
+	color: #666;
+	font-weight: 400;
+}
+ 
+.logout-btn:hover {
+	color: #2ecc71;
+}
+</style>
+</head>
+<body>
+ 
+	<div class="main-wrapper">
+		<header>
+			<div class="container">
+				<div class="row">
+					<div class="col-md-4 col-sm-5">
+						<p>Welcome to a Professional Health Care</p>
+					</div>
+					<div class="col-md-8 col-sm-7 text-align-right">
+						<span class="phone-icon"><i class="fa fa-phone"></i>
+							010-060-0160</span> <span class="date-icon"><i
+							class="fa fa-calendar-plus-o"></i> 6:00 AM - 10:00 PM (Mon-Fri)</span> <span
+							class="email-icon"><i class="fa fa-envelope-o"></i> <a
+							href="#">info@HealEase.com</a></span>
+					</div>
+				</div>
+			</div>
+		</header>
+ 
+		<section class="navbar navbar-default navbar-static-top"
+			role="navigation">
+			<div class="container">
+				<div class="navbar-header">
+					<button class="navbar-toggle" data-toggle="collapse"
+						data-target=".navbar-collapse">
+						<span class="icon icon-bar"></span> <span class="icon icon-bar"></span>
+						<span class="icon icon-bar"></span>
+					</button>
+					<a href="#" class="navbar-brand"><i class="fa fa-h-square"></i>ealEase</a>
+				</div>
+			</div>
+		</section>
+ 
+		<div class="content-area">
+			<div class="appointment-container">
+				<div class="section-title text-center">
+					<h2>Your Booked Appointments</h2>
+					<hr>
+				</div>
+ 
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead class="bg-green-theme">
+							<tr>
+								<th>Date</th>
+								<th>Time Slot</th>
+								<th>Doctor Name</th>
+								<th>Category</th>
+								<th>Status</th>
+								<th class="text-center">Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+    <tr th:each="appt : ${appointments}">
+        <td th:text="${appt.appointmentDate}" style="font-weight: 600;"></td>
+        <td th:text="${appt.timeSlot}"></td>
+        <td th:text="${appt.doctor != null ? appt.doctor.name : 'Not Assigned'}"></td>
+        <td th:text="${appt.category}"></td>
+        
+        <td>
+            <span th:text="${appt.status}"
+                  th:class="${appt.status != null and appt.status.toString().toUpperCase() == 'COMPLETED'} ? 'label label-default' : 'label label-success'">
+            </span>
+        </td>
+ 
+        <td class="text-center">
+            <div th:if="${appt.status == null or appt.status.toString().toUpperCase() != 'COMPLETED'}">
+                <a th:href="@{/edit-appointment/{id}(id=${appt.appointmentId})}"
+                   class="btn btn-sm btn-info">Update</a>
+                
+                <a th:href="@{/delete-appointment/{id}(id=${appt.appointmentId})}"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('Cancel this appointment?')">Delete</a>
+            </div>
+            
+            <div th:if="${appt.status != null and appt.status.toString().toUpperCase() == 'COMPLETED'}">
+                <span class="text-muted"><i class="fa fa-lock"></i> Locked</span>
+            </div>
+        </td>
+    </tr>
+</tbody>
+					</table>
+				</div>
+ 
+				<div class="text-center">
+					<a th:href="@{/dashboard}" class="btn btn-default btn-custom-back">Back
+						to Dashboard</a>
+				</div>
+			</div>
+		</div>
+	</div>
+ 
+	<script th:src="@{/js/jquery.js}"></script>
+	<script th:src="@{/js/bootstrap.min.js}"></script>
+</body>
+</html>
+ 
+ 

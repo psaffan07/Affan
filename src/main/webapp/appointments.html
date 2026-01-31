@@ -1,0 +1,26 @@
+<h2>Manage My Appointments</h2>
+<table border="1" style="width: 100%; border-collapse: collapse; background-color: white;">
+    <thead>
+        <tr style="background-color: #a5c422; color: white;">
+            <th>Appt ID</th>
+            <th>Patient Name</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="appt : ${appointmentList}">
+            <td th:text="${appt.id}"></td>
+            <td th:text="${appt.patientName}"></td>
+            <td th:text="${appt.date}"></td>
+            <td>
+                <a th:href="@{/Controller/editAppointment/{id}(id=${appt.id})}" 
+                   style="color: blue; font-weight: bold; margin-right: 10px;">Edit</a>
+                
+                <a th:href="@{/Controller/deleteAppointment/{id}(id=${appt.id})}" 
+                   style="color: red; font-weight: bold;"
+                   onclick="return confirm('Cancel this appointment?')">Delete</a>
+            </td>
+        </tr>
+    </tbody>
+</table>

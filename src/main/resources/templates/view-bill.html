@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Invoice | HealEase</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<style>
+body, html {
+	height: 100%;
+	margin: 0;
+	font-family: 'Poppins', sans-serif;
+}
+
+/* Background Wrapper */
+.main-wrapper {
+	background: url('/images/health-center-bg.jpg') no-repeat center center fixed;
+	background-size: cover;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Centered Content Area */
+.content-area {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 40px 20px;
+}
+
+.invoice-box {
+	background: rgba(255, 255, 255, 0.95);
+	backdrop-filter: blur(10px);
+	padding: 40px;
+	border-radius: 20px;
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+	width: 100%;
+	max-width: 800px;
+}
+
+/* Theme Colors */
+.invoice-header {
+	border-bottom: 3px solid #a5c422;
+	margin-bottom: 25px;
+	padding-bottom: 10px;
+}
+
+h1.theme-color, h4 strong {
+	color: #a5c422;
+}
+
+.table thead {
+	background-color: #a5c422;
+	color: white;
+}
+
+.btn-primary {
+	background-color: #a5c422;
+	border-color: #a5c422;
+	border-radius: 30px;
+	padding: 10px 25px;
+	font-weight: 600;
+}
+
+.btn-primary:hover {
+	background-color: #8da81d;
+	border-color: #8da81d;
+}
+
+.btn-custom-back {
+	border-radius: 30px;
+	padding: 10px 25px;
+	font-weight: 600;
+}
+
+/* Print optimization */
+@media print {
+	.main-wrapper { background: none; }
+	.btn, header, .navbar { display: none; }
+	.invoice-box { box-shadow: none; border: none; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="content-area">
+        <div class="invoice-box">
+            <div class="invoice-header">
+                <div class="row">
+                    <div class="col-xs-6">
+                        <h1 class="theme-color" style="margin-top: 0;">INVOICE</h1>
+                        <p><strong>HealEase Medical Center</strong><br>HealEase St, Kokapet, Hyderabad</p>
+                    </div>
+                    <div class="col-xs-6 text-right">
+                        <br>
+                        <strong>Bill ID:</strong> <span th:text="${bill.billId}"></span><br>
+                        <strong>Date:</strong> <span th:text="${bill.billDate}"></span>
+                    </div>
+                </div>
+            </div>
+         
+            <div class="row">
+                <div class="col-xs-12">
+                    <h4><strong>Patient Details:</strong></h4>
+                    <p th:text="${patient.name}"></p>
+                    <p th:text="${patient.email}"></p>
+                </div>
+            </div>
+         
+            <div class="table-responsive" style="margin-top: 30px;">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Consultation Charges & Hospital Service Fees</td>
+                            <td class="text-right" th:text="'₹' + ${bill.amount}"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-right"><strong>Grand Total</strong></td>
+                            <td class="text-right"><strong th:text="'₹' + ${bill.amount}"></strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+         
+            <div class="text-center" style="margin-top: 40px;">
+                <p><em>Thank you for choosing HealEase Medical Center.</em></p>
+                <hr>
+                <button onclick="window.print()" class="btn btn-primary">
+                    <i class="fa fa-print"></i> Print Receipt
+                </button>
+                <a th:href="@{/my-bills}" class="btn btn-default btn-custom-back">Back to Bills</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultation - HealEase</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+</head>
+<body style="background: #f9f9f9; padding: 50px 0;">
+ 
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <div style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #a5c422;">
+                    
+                    <h2 style="color: #a5c422;"><i class="fa fa-stethoscope"></i> Patient Consultation</h2>
+                    <hr>
+ 
+                    <div class="well" th:if="${appointment != null}">
+                        <p><strong>Patient:</strong> <span th:text="${appointment.patient.name}">Patient Name</span></p>
+                        <p><strong>Reason:</strong> <span th:text="${appointment.message}">Checkup</span></p>
+                    </div>
+ 
+                    <form th:action="@{/doctor/save-consultation}" method="post">
+                        <input type="hidden" name="patientId" th:value="${appointment.patient.patientId}">
+                        <input type="hidden" name="appointmentId" th:value="${appointment.appointmentId}">
+ 
+                        <div class="form-group">
+                            <label>Diagnosis</label>
+                            <textarea name="diagnosis" class="form-control" rows="3" required placeholder="Describe the illness..."></textarea>
+                        </div>
+ 
+                        <div class="form-group">
+                            <label>Treatment / Prescription</label>
+                            <textarea name="prescription" class="form-control" rows="5" required placeholder="Medicine and dosage instructions..."></textarea>
+                        </div>
+ 
+                        <div style="margin-top: 20px;">
+                            <button type="submit" class="btn btn-success" style="background: #a5c422; border: none; padding: 10px 30px;">
+                                Save Medical Record
+                            </button>
+                            <a th:href="@{/doctor/appointments}" class="btn btn-default">Back to Appointments</a>
+                        </div>
+                    </form>
+ 
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+</body>
+</html>
+ 

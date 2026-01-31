@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Landing Page - HealEase</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, maximum-scale=1">
+ 
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+<link rel="stylesheet" th:href="@{/css/animate.css}">
+<link rel="stylesheet" th:href="@{/css/owl.carousel.css}">
+<link rel="stylesheet" th:href="@{/css/owl.theme.default.min.css}">
+<link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+ 
+<style>
+/* Payment Modal */
+html {
+	scroll-behavior: smooth;
+}
+ 
+.modal-content {
+	border-radius: 4px;
+	border: none;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+ 
+.modal-header {
+	background: #a5c422;
+	color: #ffffff;
+	padding: 20px;
+	border-bottom: none;
+}
+ 
+.modal-header .close {
+	color: #fff;
+	opacity: 0.8;
+	text-shadow: none;
+}
+ 
+.modal-header .close:hover {
+	opacity: 1;
+}
+ 
+.payment-summary-box {
+	background: #f4f4f4;
+	padding: 15px;
+	border-left: 4px solid #a5c422;
+	margin-bottom: 20px;
+}
+ 
+.payment-total {
+	font-size: 24px;
+	font-weight: bold;
+	color: #393939;
+}
+ 
+.payment-total span {
+	color: #a5c422;
+}
+ 
+.btn-pay-confirm {
+	background: #a5c422;
+	color: white;
+	font-weight: 600;
+	border: none;
+	padding: 10px 30px;
+	border-radius: 50px;
+	transition: all 0.3s ease;
+}
+ 
+.btn-pay-confirm:hover {
+	background: rgb(255, 255, 255);
+	color: white;
+}
+ 
+/* Receipt Modal */
+#receiptModal .modal-header {
+	background: #393939;
+} /* Dark header for receipt */
+.receipt-body {
+	padding: 30px;
+	text-align: center;
+}
+ 
+.success-icon {
+	font-size: 50px;
+	color: #a5c422;
+	margin-bottom: 20px;
+}
+ 
+.bill-details {
+	text-align: left;
+	background: #fcfcfc;
+	border: 1px dashed #ccc;
+	padding: 20px;
+	margin-top: 20px;
+	border-radius: 5px;
+}
+ 
+.bill-row {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 10px;
+	border-bottom: 1px solid #eee;
+	padding-bottom: 5px;
+}
+ 
+.bill-label {
+	font-weight: bold;
+	color: #555;
+}
+ 
+.bill-value {
+	color: #333;
+}
+ 
+.paid-stamp {
+	color: #a5c422;
+	font-weight: 900;
+	font-size: 18px;
+	text-transform: uppercase;
+	border: 2px solid #a5c422;
+	padding: 5px 10px;
+	display: inline-block;
+	transform: rotate(-10deg);
+	margin-top: 15px;
+}
+/* Professional Portal Dropdown */
+.login-btn {
+    background: #a5c422;
+    color: #fff !important;
+    margin-top: 10px;
+    margin-left: 15px;
+    padding: 10px 20px !important;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(165, 196, 34, 0.3);
+}
+
+.login-btn:hover {
+    background: white !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transform: translateY(-2px);
+}
+
+.portal-dropdown .dropdown-menu {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    padding: 10px 0;
+    min-width: 250px;
+    margin-top: 15px;
+}
+
+.dropdown-header {
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #999;
+    padding: 5px 20px 10px;
+}
+
+.menu-item-flex {
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+}
+
+.menu-item-flex i {
+    font-size: 24px;
+    margin-right: 15px;
+    width: 30px;
+    text-align: center;
+}
+
+.menu-item-flex span {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    color: #333;
+}
+
+.menu-item-flex small {
+    font-weight: 400;
+    color: #777;
+    font-size: 11px;
+}
+
+.portal-dropdown .dropdown-menu li a:hover {
+    background: #f9f9f9;
+}
+
+/* Role Specific Icon Colors */
+.patient-icon { color: #3498db; }
+.doctor-icon { color: #a5c422; }
+.admin-icon { color: #e74c3c; }
+
+/* Caret Styling */
+.login-btn .caret {
+    margin-left: 8px;
+}
+</style>
+</head>
+<body id="top" data-spy="scroll" data-target=".navbar-collapse"
+	data-offset="50">
+ 
+ 
+ 
+	<header>
+		<div class="container">
+			<div class="row">
+				<div class="col-md-4 col-sm-5">
+					<p>Welcome to a Professional Health Care</p>
+				</div>
+				<div class="col-md-8 col-sm-7 text-align-right">
+					<span class="phone-icon"><i class="fa fa-phone"></i>
+						010-060-0160</span> <span class="date-icon"><i
+						class="fa fa-calendar-plus-o"></i> 6:00 AM - 10:00 PM (Mon-Fri)</span> <span
+						class="email-icon"><i class="fa fa-envelope-o"></i> <a
+						href="#">info@HealEase.com</a></span>
+				</div>
+			</div>
+		</div>
+	</header>
+ 
+	<section class="navbar navbar-default navbar-static-top"
+		role="navigation">
+		<div class="container">
+			<div class="navbar-header">
+				<button class="navbar-toggle" data-toggle="collapse"
+					data-target=".navbar-collapse">
+					<span class="icon icon-bar"></span> <span class="icon icon-bar"></span>
+					<span class="icon icon-bar"></span>
+				</button>
+				<a href="#" class="navbar-brand"><i class="fa fa-h-square"></i>ealEase</a>
+			</div>
+			<div class="collapse navbar-collapse">
+				<ul class="nav navbar-nav navbar-right">
+					<li><a href="#top" class="smoothScroll">Home</a></li>
+					<li><a href="#about" class="smoothScroll">About Us</a></li>
+ 
+					<li><a href="#team" class="smoothScroll">Doctors</a></li>
+ 
+					<li><a href="#news" class="smoothScroll">News</a></li>
+					<li class="dropdown portal-dropdown">
+    <a href="#" class="dropdown-toggle login-btn" data-toggle="dropdown">
+        <i class="fa fa-lock"></i> Portal Access <b class="caret"></b>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-right animate fadeIn">
+        <li class="dropdown-header">Secure Sign-In</li>
+        <li>
+            <a th:href="@{/login(role='patient')}">
+                <div class="menu-item-flex">
+                    <i class="fa fa-user-circle patient-icon"></i>
+                    <span>Patient Portal <small>View records & bills</small></span>
+                </div>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/login(role='doctor')}">
+                <div class="menu-item-flex">
+                    <i class="fa fa-user-md doctor-icon"></i>
+                    <span>Doctor Portal <small>Manage appointments</small></span>
+                </div>
+            </a>
+        </li>
+        <li class="divider"></li>
+        <li>
+            <a th:href="@{/login(role='admin')}">
+                <div class="menu-item-flex">
+                    <i class="fa fa-shield admin-icon"></i>
+                    <span>Admin Panel <small>System management</small></span>
+                </div>
+            </a>
+        </li>
+    </ul>
+</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+ 
+	<section id="home" class="slider" data-stellar-background-ratio="0.5">
+		<div class="container">
+			<div class="row">
+				<div class="owl-carousel owl-theme">
+					<div class="item item-first">
+						<div class="caption">
+							<div class="col-md-offset-1 col-md-10">
+								<h3>Let's make your life happier</h3>
+								<h1>Healthy Living</h1>
+								<a href="#team" class="section-btn btn btn-default smoothScroll">Meet
+									Our Doctors</a>
+							</div>
+						</div>
+					</div>
+					<div class="item item-second">
+						<div class="caption">
+							<div class="col-md-offset-1 col-md-10">
+								<h3>Aenean luctus lobortis tellus</h3>
+								<h1>New Lifestyle</h1>
+								<a href="#about"
+									class="section-btn btn btn-default btn-gray smoothScroll">More
+									About Us</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+ 
+	<section id="about">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-6 col-sm-6">
+					<div class="about-info">
+						<h2 class="wow fadeInUp" data-wow-delay="0.6s">
+							Welcome to Your <i class="fa fa-h-square"></i>ealEase
+						</h2>
+						<div class="wow fadeInUp" data-wow-delay="0.8s">
+							<p>Dedicated to Your Vitality and Lifelong Wellness We offer
+								personalized care strategies designed to harmonize your physical
+								and mental well-being. Our expert team ensures every visit
+								provides the clarity and support you need for a balanced life.</p>
+							<p>Advanced Care Tailored to Your Unique Needs Our facility
+								combines modern techniques with a compassionate approach to
+								healing. We focus on sustainable results, helping you maintain
+								peak performance and long-term health through every stage of
+								life.</p>
+						</div>
+						<figure class="profile wow fadeInUp" data-wow-delay="1s">
+							<img th:src="@{/images/author-image.jpg}" class="img-responsive"
+								alt="">
+							<figcaption>
+								<h3>Dr. Neil Jackson</h3>
+								<p>General Principal</p>
+							</figcaption>
+						</figure>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+ 
+	<section id="team" data-stellar-background-ratio="1">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-12 col-sm-12">
+					<div class="section-title wow fadeInUp" data-wow-delay="0.1s">
+						<h2>Our Doctors</h2>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="team-thumb wow fadeInUp" data-wow-delay="0.2s">
+						<img th:src="@{/images/team-image1.jpg}" class="img-responsive"
+							alt="">
+						<div class="team-info">
+							<h3>Nate Baston</h3>
+							<p>General Principal</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="team-thumb wow fadeInUp" data-wow-delay="0.4s">
+						<img th:src="@{/images/team-image2.jpg}" class="img-responsive"
+							alt="">
+						<div class="team-info">
+							<h3>Jason Stewart</h3>
+							<p>Cardiology</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="team-thumb wow fadeInUp" data-wow-delay="0.6s">
+						<img th:src="@{/images/team-image3.jpg}" class="img-responsive"
+							alt="">
+						<div class="team-info">
+							<h3>Miasha Nakahara</h3>
+							<p>Dental</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+ 
+	<section id="news" data-stellar-background-ratio="2.5">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-12 col-sm-12">
+					<div class="section-title wow fadeInUp" data-wow-delay="0.1s">
+						<h2>Latest News</h2>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="news-thumb wow fadeInUp" data-wow-delay="0.4s">
+						<img th:src="@{/images/news-image1.jpg}" class="img-responsive"
+							alt="">
+						<div class="news-info">
+							<span>March 08, 2018</span>
+							<h3>About Amazing Technology</h3>
+							<p>Maecenas risus neque, placerat volutpat tempor ut,
+								vehicula et felis.</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="news-thumb wow fadeInUp" data-wow-delay="0.6s">
+						<img th:src="@{/images/news-image2.jpg}" class="img-responsive"
+							alt="">
+						<div class="news-info">
+							<span>February 20, 2018</span>
+							<h3>Introducing a new healing process</h3>
+							<p>Fusce vel sem finibus, rhoncus massa non, aliquam velit.
+								Nam et est ligula.</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 col-sm-6">
+					<div class="news-thumb wow fadeInUp" data-wow-delay="0.8s">
+						<img th:src="@{/images/news-image3.jpg}" class="img-responsive"
+							alt="">
+						<div class="news-info">
+							<span>January 27, 2018</span>
+							<h3>Review Annual Medical Research</h3>
+							<p>Vivamus non nulla semper diam cursus maximus. Pellentesque
+								dignissim.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+ 
+	<br>
+	<section id="google-map">
+		<iframe
+			src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3807.155601969832!2d78.3326163!3d17.404318699999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9563802edc91%3A0xb580030adf967147!2sGAR%20Infobahn%20Tower%205!5e0!3m2!1sen!2sin!4v1766034477551!5m2!1sen!2sin%22"
+			width="100%" height="350" frameborder="0" style="border: 0"
+			allowfullscreen></iframe>
+	</section>
+ 
+	<footer id="footer" data-stellar-background-ratio="5">
+		<div class="container">
+			<div class="row">
+ 
+				<div class="col-md-4 col-sm-4">
+					<div class="footer-thumb">
+						<h4 class="wow fadeInUp" data-wow-delay="0.4s">Contact Info</h4>
+						<p>Our support team is available to assist with your patient
+							portal, medical records, or billing inquiries. Reach out to
+							ensure your health management remains seamless and efficient.</p>
+						<div class="contact-info">
+							<p>
+								<i class="fa fa-phone"></i> 010-070-0170
+							</p>
+							<p>
+								<i class="fa fa-envelope-o"></i> <a href="#">info@HealEase.com</a>
+							</p>
+						</div>
+					</div>
+				</div>
+ 
+				<div class="col-md-4 col-sm-4">
+					<div class="footer-thumb">
+						<h4 class="wow fadeInUp" data-wow-delay="0.4s">Latest News</h4>
+						<div class="latest-stories">
+							<div class="stories-image">
+								<a href="#"><img src="/images/news-image3.jpg"
+									class="img-responsive" alt=""></a>
+							</div>
+							<div class="stories-info">
+								<a th:href="@{/news-detail}"><h5>Review Annual Medical
+										Research</h5></a> <span>March 08, 2018</span>
+							</div>
+						</div>
+ 
+						<div class="latest-stories">
+							<div class="stories-image">
+								<a href="#"><img src="/images/team-image2.jpg"
+									class="img-responsive" alt=""></a>
+							</div>
+							<div class="stories-info">
+								<a th:href="@{/news-detail2}"><h5>New Healing Process</h5></a> <span>February
+									20, 2018</span>
+							</div>
+						</div>
+					</div>
+				</div>
+ 
+				<div class="col-md-4 col-sm-4">
+					<div class="footer-thumb">
+						<div class="opening-hours">
+							<h4 class="wow fadeInUp" data-wow-delay="0.4s">Opening Hours</h4>
+							<p>
+								Monday - Friday <span>06:00 AM - 10:00 PM</span>
+							</p>
+							<p>
+								Saturday <span>09:00 AM - 08:00 PM</span>
+							</p>
+							<p>
+								Sunday <span>Closed</span>
+							</p>
+						</div>
+ 
+						<ul class="social-icon">
+							<li><a href="https://www.facebook.com/tooplate"
+								class="fa fa-facebook-square" attr="facebook icon"></a></li>
+							<li><a href="#" class="fa fa-twitter"></a></li>
+							<li><a href="#" class="fa fa-instagram"></a></li>
+						</ul>
+					</div>
+				</div>
+ 
+				<div class="col-md-12 col-sm-12 border-top">
+					<div class="col-md-4 col-sm-6">
+						<div class="copyright-text">
+							<p>Copyright © 2026 HealEase GenC</p>
+						</div>
+					</div>
+					<div class="col-md-6 col-sm-6">
+						<div class="footer-link">
+							<a href="#">Laboratory Tests</a> <a href="#">Departments</a> <a
+								href="#">Insurance Policy</a> <a href="#">Careers</a>
+						</div>
+					</div>
+					<div class="col-md-2 col-sm-2 text-align-center">
+						<div class="angle-up-btn">
+							<a href="#top" class="smoothScroll wow fadeInUp"
+								data-wow-delay="1.2s"><i class="fa fa-angle-up"></i></a>
+						</div>
+					</div>
+				</div>
+ 
+			</div>
+		</div>
+	</footer>
+ 
+	<script th:src="@{/js/jquery.js}"></script>
+	<script th:src="@{/js/bootstrap.min.js}"></script>
+	<script th:src="@{/js/jquery.sticky.js}"></script>
+	<script th:src="@{/js/jquery.stellar.min.js}"></script>
+	<script th:src="@{/js/wow.min.js}"></script>
+	<script th:src="@{/js/smoothscroll.js}"></script>
+	<script th:src="@{/js/owl.carousel.min.js}"></script>
+	<script th:src="@{/js/custom.js}"></script>
+ 
+ 
+	<script type="text/javascript">
+    $(document).ready(function() {
+        // 1. Check if Bootstrap JS is loaded
+        if (typeof $.fn.dropdown === 'undefined') {
+            console.warn("Bootstrap JS not detected. Dropdown may not work automatically.");
+        }
+ 
+        // 2. Manual Toggle Fix
+        // This ensures that when the Login link is clicked,
+        // Bootstrap's "open" class is toggled on the parent <li>
+        $('.dropdown-toggle').on('click', function(e) {
+            var $el = $(this).parent();
+            var isOpened = $el.hasClass('open');
+            
+            // Close all other open dropdowns
+            $('.dropdown').removeClass('open');
+            
+            // Toggle current
+            if (!isOpened) {
+                $el.addClass('open');
+            }
+            
+            // Prevent scrolling to top if href is "#"
+            e.stopPropagation();
+            e.preventDefault();
+        });
+ 
+        // 3. Close dropdown when clicking anywhere else on the page
+        $(document).click(function(e) {
+            if (!$('.dropdown').is(e.target) && $('.dropdown').has(e.target).length === 0) {
+                $('.dropdown').removeClass('open');
+            }
+        });
+    });
+</script>
+<script th:inline="javascript">
+    $(document).ready(function() {
+        // Parse the URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // 1. Handle Role Mismatch (Access Denied)
+        if (urlParams.get('error') === 'role_mismatch') {
+            alert("⚠️ Access Denied: You do not have the required permissions to view that section.");
+            
+            // Clean the URL (removes ?error=role_mismatch) so it doesn't pop up again on refresh
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        // 2. Handle Logout Success (Optional but nice)
+        if (urlParams.get('logout') === 'success') {
+            console.log("User logged out successfully.");
+            // You could add a small notification here if desired
+        }
+    });
+</script>
+</body>
+</html>

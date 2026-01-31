@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+     <title>Doctor Portal - HealEase</title>
+     <meta charset="UTF-8">
+     <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+ 
+     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+<link rel="stylesheet" th:href="@{/css/animate.css}">
+<link rel="stylesheet" th:href="@{/css/owl.carousel.css}">
+<link rel="stylesheet" th:href="@{/css/owl.theme.default.min.css}">
+<link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+<style>
+html {
+    scroll-behavior: smooth;
+}
+</style>
+</head>
+<body id="top" data-spy="scroll" data-target=".navbar-collapse" data-offset="50">
+ 
+     <header>
+          <div class="container">
+               <div class="row">
+                    <div class="col-md-4 col-sm-5">
+                         <p>Welcome to the Doctor Administration Portal</p>
+                    </div>
+                    <div class="col-md-8 col-sm-7 text-align-right">
+                         <span class="phone-icon"><i class="fa fa-phone"></i> 010-060-0160</span>
+                         <span class="date-icon"><i class="fa fa-calendar-plus-o"></i> 6:00 AM - 10:00 PM (Mon-Fri)</span>
+                         <span class="email-icon"><i class="fa fa-envelope-o"></i> <a href="#">info@HealEase.com</a></span>
+                    </div>
+               </div>
+          </div>
+     </header>
+ 
+     <section class="navbar navbar-default navbar-static-top" role="navigation">
+          <div class="container">
+               <div class="navbar-header">
+                    <button class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                         <span class="icon icon-bar"></span>
+                         <span class="icon icon-bar"></span>
+                         <span class="icon icon-bar"></span>
+                    </button>
+                    <a href="#" class="navbar-brand"><i class="fa fa-h-square"></i>ealEase</a>
+               </div>
+               <div class="collapse navbar-collapse">
+                    <ul class="nav navbar-nav navbar-right">
+                        <li><a th:href="@{/doctor/dashboard}" class="smoothScroll">Home</a></li>
+                        <li><a th:href="@{/doctor/appointments}">My Appointments</a></li>
+                        <li><a th:href="@{/doctor/patients}">Patient Records</a></li>
+                        
+                       <li class="appointment-btn">
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn-link nav-link" style="padding: 15px; border: none; background: none;">Logout</button>
+            </form>
+        </li>
+                    </ul>
+               </div>
+          </div>
+     </section>
+ 
+     <section id="home" class="slider" data-stellar-background-ratio="0.5">
+          <div class="container">
+               <div class="row">
+                    <div class="owl-carousel owl-theme">
+                         <div class="item item-first">
+                              <div class="caption">
+                                   <div class="col-md-offset-1 col-md-10">
+                                        <h3>Manage your schedule efficiently</h3>
+                                        <h1>Doctor's Workspace</h1>
+                                        <a th:href="@{/doctor/appointments}" class="section-btn btn btn-default smoothScroll">View Today's Appointments</a>
+                                   </div>
+                              </div>
+                         </div>
+                         <div class="item item-second">
+                              <div class="caption">
+                                   <div class="col-md-offset-1 col-md-10">
+                                        <h3>Review patient history with ease</h3>
+                                        <h1>Patient Care</h1>
+                                        <a th:href="@{/doctor/patients}" class="section-btn btn btn-default btn-gray smoothScroll">Access Medical Records</a>
+                                   </div>
+                              </div>
+                         </div>
+                    </div>
+               </div>
+          </div>
+     </section>
+ 
+     <section id="about">
+          <div class="container">
+               <div class="row">
+                    <div class="col-md-6 col-sm-6">
+                         <div class="about-info">
+                              <h2 class="wow fadeInUp" data-wow-delay="0.6s">Professional <i class="fa fa-h-square"></i>ealth Management</h2>
+                              <div class="wow fadeInUp" data-wow-delay="0.8s">
+                                   <p>As a medical professional at HealEase, your dashboard provides you with direct access to patient management tools, real-time appointment scheduling, and secured medical record storage.</p>
+                                   <p>Our MVC architecture ensures that your data entry for diagnoses and prescriptions is processed securely and efficiently.</p>
+                              </div>
+                              <figure class="profile wow fadeInUp" data-wow-delay="1s">
+                                   <img th:src="@{/images/author-image.jpg}" class="img-responsive" alt="">
+                                   <figcaption>
+                                        <h3>Dr. Neil Jackson</h3>
+                                        <p>Chief Medical Officer</p>
+                                   </figcaption>
+                              </figure>
+                         </div>
+                    </div>
+               </div>
+          </div>
+     </section>
+ 
+     <footer id="footer" data-stellar-background-ratio="5">
+          <div class="container">
+               <div class="row">
+ 
+                    <div class="col-md-4 col-sm-4">
+                         <div class="footer-thumb">
+                              <h4 class="wow fadeInUp" data-wow-delay="0.4s">Contact Info</h4>
+                              <p>Our support team is available to assist with your patient portal, medical records, or billing inquiries. Reach out to ensure your health management remains seamless and efficient.</p>
+                              <div class="contact-info">
+                                   <p><i class="fa fa-phone"></i> 010-070-0170</p>
+                                   <p><i class="fa fa-envelope-o"></i> <a href="#">info@HealEase.com</a></p>
+                              </div>
+                         </div>
+                    </div>
+ 
+                    <div class="col-md-4 col-sm-4">
+                         <div class="footer-thumb">
+                              <h4 class="wow fadeInUp" data-wow-delay="0.4s">Latest News</h4>
+                              <div class="latest-stories">
+                                   <div class="stories-image">
+                                        <a href="#"><img th:src="@{/images/news-image3.jpg}" class="img-responsive" alt=""></a>
+                                   </div>
+                                   <div class="stories-info">
+    								<a th:href="@{/doctor/news-detail}"><h5>Review Annual Medical Research</h5></a>
+    								<span>March 08, 2018</span>
+									</div>
+                              </div>
+ 
+                              <div class="latest-stories">
+                                   <div class="stories-image">
+                                        <a href="#"><img th:src="@{/images/team-image2.jpg}" class="img-responsive" alt=""></a>
+                                   </div>
+                                   <div class="stories-info">
+    								<a th:href="@{/doctor/news-detail2}"><h5>New Healing Process</h5></a>
+    								<span>February 20, 2018</span>
+									</div>
+                              </div>
+                         </div>
+                    </div>
+ 
+                    <div class="col-md-4 col-sm-4">
+                         <div class="footer-thumb">
+                              <div class="opening-hours">
+                                   <h4 class="wow fadeInUp" data-wow-delay="0.4s">Opening Hours</h4>
+                                   <p>Monday - Friday <span>06:00 AM - 10:00 PM</span></p>
+                                   <p>Saturday <span>09:00 AM - 08:00 PM</span></p>
+                                   <p>Sunday <span>Closed</span></p>
+                              </div>
+ 
+                              <ul class="social-icon">
+                                   <li><a href="https://www.facebook.com/tooplate" class="fa fa-facebook-square" attr="facebook icon"></a></li>
+                                   <li><a href="#" class="fa fa-twitter"></a></li>
+                                   <li><a href="#" class="fa fa-instagram"></a></li>
+                              </ul>
+                         </div>
+                    </div>
+ 
+                    <div class="col-md-12 col-sm-12 border-top">
+                         <div class="col-md-4 col-sm-6">
+                              <div class="copyright-text">
+                                   <p>Copyright &copy; 2026 HealEase GenC </p>
+                              </div>
+                         </div>
+                         <div class="col-md-6 col-sm-6">
+                              <div class="footer-link">
+                                   <a href="#">Laboratory Tests</a>
+                                   <a href="#">Departments</a>
+                                   <a href="#">Insurance Policy</a>
+                                   <a href="#">Careers</a>
+                              </div>
+                         </div>
+                         <div class="col-md-2 col-sm-2 text-align-center">
+                              <div class="angle-up-btn">
+                                  <a href="#top" class="smoothScroll wow fadeInUp" data-wow-delay="1.2s"><i class="fa fa-angle-up"></i></a>
+                              </div>
+                         </div>   
+                    </div>
+                    
+               </div>
+          </div>
+     </footer>
+ 
+<script th:src="@{/js/jquery.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+<script th:src="@{/js/jquery.sticky.js}"></script>
+<script th:src="@{/js/jquery.stellar.min.js}"></script>
+<script th:src="@{/js/wow.min.js}"></script>
+<script th:src="@{/js/smoothscroll.js}"></script>
+<script th:src="@{/js/owl.carousel.min.js}"></script>
+<script th:src="@{/js/custom.js}"></script>
+ 
+</body>
+</html>
+ 

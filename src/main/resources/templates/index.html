@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Dashboard - HealEase</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet" />
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" />
+<script type="text/javascript" th:src="@{/js/script.js}" defer></script>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+<style>
+
+/* --- Green Theme Customization --- */
+/* --- Force Sidebar Theme --- */
+body {
+	/* Use the same background image as my-appointments */
+	background: url('/images/health-center-bg.jpg') no-repeat center center
+		fixed;
+	background-size: cover;
+}
+
+.main-content {
+	/* This makes the background less visible (85% opaque white) */
+	background-color: rgba(248, 249, 250, 0.3);
+	min-height: 100vh;
+}
+
+/* Ensure cards and tables stand out over the background */
+.card {
+	background-color: #ffffff;
+	border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+#sidebar.sidebar {
+	background-color: #111111; /* Modern Dark Charcoal */
+	min-width: 250px;
+	max-width: 250px;
+	transition: all 0.3s;
+}
+
+/* Change link colors and spacing */
+#sidebar .nav-link {
+	color: #ced4da !important;
+	margin: 5px 15px;
+	padding: 10px 15px;
+	border-radius: 8px;
+}
+
+/* Hover state */
+#sidebar .nav-link:hover {
+	background-color: rgba(165, 196, 34, 0.1) !important;
+	color: #a5c422 !important;
+}
+
+/* Active state - matches your green theme */
+#sidebar .nav-link.active {
+	background-color: #a5c422 !important;
+	color: #ffffff !important;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Brand Icon/Text Color */
+#sidebar h4 i, #sidebar h4 {
+	color: #ffffff !important;
+}
+
+/* Divider color */
+#sidebar hr {
+	background-color: rgba(256, 256, 255, 0.1) !important;
+	opacity: 1;
+}
+
+:root {
+	--theme-green: #a5c422;
+	--theme-green-hover: #8da81d;
+	--theme-light-green: rgba(165, 196, 34, 0.1);
+}
+
+/* Table Styling */
+.table thead th {
+	background-color: var(--theme-green) !important;
+	color: white !important;
+	border-bottom: none;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.table thead th a {
+	color: white !important;
+	text-decoration: none;
+}
+
+.table-hover tbody tr:hover {
+	background-color: var(--theme-light-green) !important;
+}
+
+/* Card Containers for Tables */
+.card.shadow-sm {
+	border: none;
+	border-radius: 12px;
+	overflow: hidden; /* Ensures header corners follow border radius */
+}
+
+/* Buttons & Pagination matching the theme */
+.btn-primary {
+	background-color: var(--theme-green);
+	border-color: var(--theme-green);
+}
+
+.btn-primary:hover {
+	background-color: var(--theme-green-hover);
+	border-color: var(--theme-green-hover);
+}
+
+.btn-outline-primary {
+	color: var(--theme-green);
+	border-color: var(--theme-green);
+}
+
+.btn-outline-primary:hover {
+	background-color: var(--theme-green);
+	border-color: var(--theme-green);
+}
+
+.page-item.active .page-link {
+	background-color: var(--theme-green);
+	border-color: var(--theme-green);
+}
+
+.page-link {
+	color: var(--theme-green);
+}
+
+/* Ensure Dashboard Cards stay original colors */
+.dashboard-bg .card.bg-primary {
+	background-color: #0d6efd !important;
+}
+
+.dashboard-bg .card.bg-success {
+	background-color: #198754 !important;
+}
+
+.dashboard-bg .card.bg-warning {
+	background-color: #ffc107 !important;
+}
+
+.dashboard-bg .card.bg-info {
+	background-color: #0dcaf0 !important;
+}
+
+.dashboard-bg .card.bg-danger {
+	background-color: #dc3545 !important;
+}
+
+/* Horizontal Scroll Fix from previous step */
+.table-responsive-custom {
+	overflow-x: auto;
+	width: 100%;
+	display: block;
+}
+
+.table-min-width {
+	min-width: 1000px; /* Forces scroll on small screens */
+}
+</style>
+</head>
+<body>
+	<div class="mobile-header d-md-none">
+		<h4 class="mb-0">
+			<i class="bi bi-hospital"></i> HealEase
+		</h4>
+		<button class="btn btn-outline-light btn-sm" id="sidebarToggle">
+			<i class="bi bi-list fs-4"></i>
+		</button>
+	</div>
+
+	<div class="sidebar d-flex flex-column p-3 text-white"
+		style="background-color: red;" id="sidebar">
+		<h4 class="mb-4 text-center d-none d-md-block">
+			<i class="bi bi-hospital"></i> HealEase
+		</h4>
+		<ul class="nav nav-pills flex-column mb-auto">
+			<li><a th:href="@{/admin/dashboard}" class="nav-link"
+				th:classappend="${activePage == 'dashboard' ? 'active' : ''}"><i
+					class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+			<li><a th:href="@{/admin/patients}" class="nav-link"
+				th:classappend="${activePage == 'patients' ? 'active' : ''}"><i
+					class="bi bi-person-heart me-2"></i> Patients</a></li>
+			<li><a th:href="@{/admin/doctors}" class="nav-link"
+				th:classappend="${activePage == 'doctors' ? 'active' : ''}"><i
+					class="bi bi-heart-pulse me-2"></i> Doctors</a></li>
+			<li><a th:href="@{/admin/appointments}" class="nav-link"
+				th:classappend="${activePage == 'appointments' ? 'active' : ''}"><i
+					class="bi bi-calendar-event me-2"></i> Appointments</a></li>
+			<li><a th:href="@{/admin/records}" class="nav-link"
+				th:classappend="${activePage == 'records' ? 'active' : ''}"><i
+					class="bi bi-file-medical me-2"></i> Medical Records</a></li>
+
+		</ul>
+		<hr />
+		<div class="dropdown">
+			<a href="#"
+				class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+				data-bs-toggle="dropdown"> <i class="bi bi-person-circle me-2"></i>
+				<strong>Admin</strong>
+			</a>
+			<ul class="dropdown-menu dropdown-menu-dark shadow">
+				<li><a class="dropdown-item" th:href="@{/landingpage}">Sign out</a></li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="main-content" id="content">
+
+		<div th:if="${activePage == 'dashboard'}" class="section dashboard-bg">
+			<h2 class="mb-4 fw-bold">Dashboard Overview</h2>
+			<div class="row g-3">
+				<div class="col-12 col-sm-6 col-lg-3">
+					<div
+						class="card bg-primary text-white p-4 shadow-sm h-100 border-0">
+						<div class="d-flex align-items-center">
+							<div class="flex-grow-1">
+								<h6 class="text-uppercase fw-semibold opacity-75 small">
+									Total Patients</h6>
+								<h2 class="mb-0 fw-bold" th:text="${totalPatients}">0</h2>
+							</div>
+							<div class="fs-1 opacity-50">
+								<i class="bi bi-person-heart"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-12 col-sm-6 col-lg-3">
+					<div
+						class="card bg-success text-white p-4 shadow-sm h-100 border-0">
+						<div class="d-flex align-items-center">
+							<div class="flex-grow-1">
+								<h6 class="text-uppercase fw-semibold opacity-75 small">
+									Medical Records</h6>
+								<h2 class="mb-0 fw-bold" th:text="${totalRecords}">0</h2>
+							</div>
+							<div class="fs-1 opacity-50">
+								<i class="bi bi-file-medical"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-sm-6 col-lg-3">
+					<div class="card bg-warning text-dark p-4 shadow-sm h-100 border-0">
+						<div class="d-flex align-items-center">
+							<div class="flex-grow-1">
+								<h6 class="text-uppercase fw-semibold opacity-75 small">
+									Total Doctors</h6>
+								<h2 class="mb-0 fw-bold" th:text="${totalDoctors}">0</h2>
+							</div>
+							<i class="bi bi-person-badge fs-1 opacity-50"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-sm-6 col-lg-3">
+					<div class="card bg-info text-white p-4 shadow-sm h-100 border-0">
+						<div class="d-flex align-items-center">
+							<div class="flex-grow-1">
+								<h6 class="text-uppercase fw-semibold opacity-75 small">
+									Total Appointments</h6>
+								<h2 class="mb-0 fw-bold" th:text="${totalAppointments}">0</h2>
+							</div>
+							<i class="bi bi-calendar-check fs-1 opacity-50"></i>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-12 col-sm-6 col-lg-3">
+					<div class="card bg-danger text-white p-4 shadow-sm h-100 border-0">
+						<div class="d-flex align-items-center">
+							<div class="flex-grow-1">
+								<h6 class="text-uppercase fw-semibold opacity-75 small">
+									Today's Schedule</h6>
+								<h2 class="mb-0 fw-bold" th:text="${todaysAppointments}">0
+								</h2>
+							</div>
+							<i class="bi bi-clock-history fs-1 opacity-50"></i>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div th:if="${activePage == 'patients'}" class="section patients-bg">
+			<div
+				class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+				<h2 class="fw-bold">Patient Management</h2>
+				<button class="btn btn-primary px-4 shadow-sm"
+					data-bs-toggle="modal" data-bs-target="#patientModal"
+					onclick="preparePatientModal()">
+					<i class="bi bi-plus-circle me-2"></i>Register Patient
+				</button>
+			</div>
+
+			<div class="card shadow-sm table-container">
+				<div class="table-responsive-custom">
+					<table
+						class="table table-hover align-middle mb-0 text-nowrap table-min-width">
+						<thead>
+							<tr>
+								<th class="ps-4"><a
+									th:href="@{/admin/patients(page=${currentPage}, size=10, sortField='patientId', sortDir=${sortField == 'patientId' ? reverseSortDir : 'asc'})}">
+										ID <i th:if="${sortField == 'patientId'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/patients(page=${currentPage}, size=10, sortField='name', sortDir=${sortField == 'name' ? reverseSortDir : 'asc'})}">
+										Name <i th:if="${sortField == 'name'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/patients(page=${currentPage}, size=10, sortField='age', sortDir=${sortField == 'age' ? reverseSortDir : 'asc'})}">
+										Age <i th:if="${sortField == 'age'}"
+										th:class="${sortDir == 'age' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th>Gender</th>
+								<th>Email</th>
+								<th>Contact</th>
+								<th>Address</th>
+								<th>Password</th>
+								<th class="text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${patientPage.content}">
+								<td class="ps-4" th:text="${p.patientId}"></td>
+								<td th:text="${p.name}" class="fw-bold"></td>
+								<td th:text="${p.age}"></td>
+								<td th:text="${p.gender}"></td>
+								<td th:text="${p.email}"></td>
+								<td th:text="${p.contactNumber}"></td>
+								<td th:text="${p.address}"></td>
+								<td th:text="${p.password}"></td>
+								<td class="text-center">
+									<button class="btn btn-sm btn-outline-primary me-1"
+										th:onclick="editPatient([[${p.patientId}]], [[${p.name}]], [[${p.age}]], [[${p.gender}]], [[${p.email}]], [[${p.contactNumber}]], [[${p.address}]],[[${p.password}]])">
+										<i class="bi bi-pencil"></i> Edit
+									</button> <a th:href="@{/admin/patients/delete/{id}(id=${p.patientId})}"
+									class="btn btn-sm btn-outline-danger"
+									onclick="return confirm('Delete this patient?')"><i
+										class="bi bi-trash"></i></a>
+								</td>
+							</tr>
+							<tr
+								th:if="${patientPage.totalPages > 0 and patientPage.content.empty}">
+								<td colspan="7" class="text-center py-4 text-muted">No
+									patients found on this page.</td>
+							</tr>
+							<tr th:if="${patientPage.totalPages == 0}">
+								<td colspan="7" class="text-center py-4 text-muted">No
+									patients registered.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div th:if="${patientPage.totalPages > 0}"
+				class="d-flex justify-content-between align-items-center mt-3">
+				<span class="text-muted small"> Page <span
+					th:text="${currentPage + 1}">1</span> of <span
+					th:text="${patientPage.totalPages}">1</span> (Total <span
+					th:text="${patientPage.totalElements}">0</span> patients)
+				</span>
+
+				<nav aria-label="Patient Pagination">
+					<ul class="pagination pagination-sm mb-0">
+
+						<li class="page-item"
+							th:classappend="${patientPage.first ? 'disabled' : ''}"><a
+							class="page-link"
+							th:href="@{/admin/patients(page=${currentPage - 1})}"
+							aria-label="Previous"> <span aria-hidden="true">&laquo;</span>
+						</a></li>
+
+						<li
+							th:each="i : ${#numbers.sequence(0, patientPage.totalPages - 1)}"
+							th:classappend="${i == currentPage ? 'active' : ''}"
+							class="page-item"><a class="page-link"
+							th:href="@{/admin/patients(page=${i}, sortField=${sortField}, sortDir=${sortDir})}"
+							th:text="${i + 1}">1</a></li>
+
+						<li class="page-item"
+							th:classappend="${patientPage.last ? 'disabled' : ''}"><a
+							class="page-link"
+							th:href="@{/admin/patients(page=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Next"> <span aria-hidden="true">&raquo;</span>
+						</a></li>
+					</ul>
+				</nav>
+			</div>
+		</div>
+
+		<div th:if="${activePage == 'records'}" class="section records-bg">
+			<div
+				class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+				<h2 class="fw-bold">Medical Records</h2>
+
+				<div class="d-flex gap-2">
+					<form th:action="@{/admin/records/search}" method="get"
+						class="d-flex gap-2">
+						<div class="input-group shadow-sm">
+							<span class="input-group-text bg-white border-end-0"> <i
+								class="bi bi-search text-muted"></i>
+							</span> <input type="text" name="keyword"
+								class="form-control border-start-0 ps-0"
+								placeholder="Search by Name or ID..." th:value="${keyword}" />
+							<button class="btn btn-outline-primary" type="submit">
+								Search</button>
+							<a th:href="@{/admin/records}" class="btn btn-outline-secondary"
+								th:if="${keyword != null}">Reset</a>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card shadow-sm text-nowrap">
+				<div class="table-responsive-custom">
+					<table
+						class="table table-hover align-middle mb-0 text-nowrap table-min-width">
+						<thead>
+							<tr>
+								<th class="ps-4"><a
+									th:href="@{/admin/records(page=${currentPage}, size=10, sortField='recordId', sortDir=${sortField == 'recordId' ? reverseSortDir : 'asc'})}">
+										Record ID <i th:if="${sortField == 'recordId'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th>Patient Name</th>
+								<th>Doctor Name</th>
+								<th><a
+									th:href="@{/admin/records(page=${currentPage}, size=10, sortField='diagnosis', sortDir=${sortField == 'diagnosis' ? reverseSortDir : 'asc'})}">
+										Diagnosis <i th:if="${sortField == 'diagnosis'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th>Treatment</th>
+								<th><a
+									th:href="@{/admin/records(page=${currentPage}, size=10, sortField='visitDate', sortDir=${sortField == 'visitDate' ? reverseSortDir : 'asc'})}">
+										Date <i th:if="${sortField == 'visitDate'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th class="text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+						<tr th:each="record : ${medicalRecordPage instanceof T(org.springframework.data.domain.Page) ? medicalRecordPage.content : medicalRecordPage}">
+							<tr th:each="r : ${medicalRecordPage.content}">
+							
+								<td class="ps-4" th:text="${r.patient.patientId}"></td>
+								<td th:text="${r.patient.name}" class="fw-bold"></td>
+								<td th:text="${r.doctor.name}" class="fw-bold"></td>
+								<td th:text="${r.diagnosis}"></td>
+								<td th:text="${r.prescription}"></td>
+								<td th:text="${r.visitDate}"></td>
+								<td class="text-center"><a
+									th:href="@{/admin/records/delete/{id}(id=${r.recordId})}"
+									class="btn btn-sm btn-outline-danger"
+									onclick="return confirm('Delete record?')"> <i
+										class="bi bi-trash"></i>
+								</a></td>
+							</tr>
+							<tr th:if="${medicalRecordPage.totalPages == 0}">
+								<td colspan="7" class="text-center py-4 text-muted">No
+									medical records found.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div th:if="${medicalRecordPage.totalPages > 0}"
+				class="d-flex justify-content-between align-items-center mt-3">
+				<span class="text-muted small"> Page <span
+					th:text="${currentPage + 1}">1</span> of <span
+					th:text="${medicalRecordPage.totalPages}">1</span> (Total <span
+					th:text="${medicalRecordPage.totalElements}">0</span> records)
+				</span>
+
+				<nav aria-label="Medical Record Pagination">
+					<ul class="pagination pagination-sm mb-0">
+
+						<li class="page-item"
+							th:classappend="${medicalRecordPage.first ? 'disabled' : ''}">
+							<a class="page-link"
+							th:href="@{/admin/records(page=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Previous"> <span aria-hidden="true">&laquo;</span>
+						</a>
+						</li>
+
+						<li
+							th:each="i : ${#numbers.sequence(0, medicalRecordPage.totalPages - 1)}"
+							th:classappend="${i == currentPage ? 'active' : ''}"
+							class="page-item"><a class="page-link"
+							th:href="@{/admin/records(page=${i}, sortField=${sortField}, sortDir=${sortDir})}"
+							th:text="${i + 1}">1</a></li>
+
+						<li class="page-item"
+							th:classappend="${medicalRecordPage.last ? 'disabled' : ''}">
+							<a class="page-link"
+							th:href="@{/admin/records(page=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Next"> <span aria-hidden="true">&raquo;</span>
+						</a>
+						</li>
+					</ul>
+				</nav>
+			</div>
+		</div>
+
+		<div th:if="${activePage == 'doctors'}" class="section doctors-bg">
+			<div
+				class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+				<h2 class="fw-bold">Doctor Management</h2>
+				<button class="btn btn-primary px-4 shadow-sm"
+					data-bs-toggle="modal" data-bs-target="#doctorModal"
+					onclick="prepareDoctorModal()">
+					<i class="bi bi-plus-circle me-2"></i>Register Doctor
+				</button>
+			</div>
+
+			<div class="card shadow-sm">
+				<div class="table-responsive-custom">
+					<table
+						class="table table-hover align-middle mb-0 text-nowrap table-min-width">
+						<thead>
+							<tr>
+								<th class="ps-4"><a
+									th:href="@{/admin/doctors(page=${currentPage}, size=10, sortField='doctorId', sortDir=${sortField == 'doctorId' ? reverseSortDir : 'asc'})}">
+										ID <i th:if="${sortField == 'doctorId'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/doctors(page=${currentPage}, size=10, sortField='name', sortDir=${sortField == 'name' ? reverseSortDir : 'asc'})}">
+										Name <i th:if="${sortField == 'name'}"
+										th:class="${sortDir == 'name' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/doctors(page=${currentPage}, size=10, sortField='specialization', sortDir=${sortField == 'specialization' ? reverseSortDir : 'asc'})}">
+										Specialization <i th:if="${sortField == 'specialization'}"
+										th:class="${sortDir == 'specialization' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th>Contact</th>
+								<th><a
+									th:href="@{/admin/doctors(page=${currentPage}, size=10, sortField='email', sortDir=${sortField == 'email' ? reverseSortDir : 'asc'})}">
+										Email <i th:if="${sortField == 'email'}"
+										th:class="${sortDir == 'email' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th>Status</th>
+								<th>Password</th>
+								<th class="text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="d : ${doctorPage.content}">
+								<td class="ps-4" th:text="${d.doctorId}"></td>
+								<td th:text="${d.name}" class="fw-bold"></td>
+								<td th:text="${d.specialization}"></td>
+								<td th:text="${d.contactNumber}"></td>
+								<td th:text="${d.email}"></td>
+								<td><span th:if="${d.availability != null}" class="badge"
+									th:classappend="${d.availability.name() == 'AVAILABLE' ? 'bg-success' : (d.availability.name() == 'BUSY' ? 'bg-warning text-dark' : 'bg-danger')}"
+									th:text="${d.availability.displayName}"></span> <span
+									th:if="${d.availability == null}" class="badge bg-secondary">N/A</span>
+								</td>
+								<td th:text="${d.password}"></td>
+								<td class="text-center">
+									<button class="btn btn-sm btn-outline-primary me-1"
+										th:onclick="editDoctor([[${d.doctorId}]], [[${d.name}]], [[${d.specialization}]], [[${d.contactNumber}]], [[${d.email}]], [[${d.availability}]], [[${d.password}]])">
+										<i class="bi bi-pencil"></i> Edit
+									</button> <a th:href="@{/admin/doctors/delete/{id}(id=${d.doctorId})}"
+									class="btn btn-sm btn-outline-danger"
+									onclick="return confirm('Delete this doctor?')"> <i
+										class="bi bi-trash"></i>
+								</a>
+								</td>
+							</tr>
+
+							<tr th:if="${doctorPage.totalPages == 0}">
+								<td colspan="7" class="text-center py-4 text-muted">No
+									doctors registered.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div th:if="${doctorPage.totalPages > 0}"
+				class="d-flex justify-content-between align-items-center mt-3">
+				<span class="text-muted small"> Page <span
+					th:text="${currentPage + 1}">1</span> of <span
+					th:text="${doctorPage.totalPages}">1</span> (Total <span
+					th:text="${doctorPage.totalElements}">0</span> doctors)
+				</span>
+
+				<nav aria-label="Doctor Pagination">
+					<ul class="pagination pagination-sm mb-0">
+
+						<li class="page-item"
+							th:classappend="${doctorPage.first ? 'disabled' : ''}"><a
+							class="page-link"
+							th:href="@{/admin/doctors(page=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Previous"> <span aria-hidden="true">&laquo;</span>
+						</a></li>
+
+						<li
+							th:each="i : ${#numbers.sequence(0, doctorPage.totalPages - 1)}"
+							th:classappend="${i == currentPage ? 'active' : ''}"
+							class="page-item"><a class="page-link"
+							th:href="@{/admin/doctors(page=${i}, sortField=${sortField}, sortDir=${sortDir})}"
+							th:text="${i + 1}">1</a></li>
+
+						<li class="page-item"
+							th:classappend="${doctorPage.last ? 'disabled' : ''}"><a
+							class="page-link"
+							th:href="@{/admin/doctors(page=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Next"> <span aria-hidden="true">&raquo;</span>
+						</a></li>
+					</ul>
+				</nav>
+			</div>
+		</div>
+
+		<div th:if="${activePage == 'appointments'}"
+			class="section appointments-bg">
+			<div
+				class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+				<h2 class="fw-bold">Appointments</h2>
+				<div class="d-flex gap-2">
+					<form th:action="@{/admin/appointments/search}" method="get"
+						class="d-flex gap-2">
+						<div class="input-group shadow-sm">
+							<input type="text" name="keyword" class="form-control"
+								placeholder="Search Patient/Doctor..." th:value="${keyword}" />
+							<button class="btn btn-primary" type="submit">
+								<i class="bi bi-search"></i>
+							</button>
+							<a th:href="@{/admin/appointments}"
+								class="btn btn-outline-secondary" th:if="${keyword != null}">Reset</a>
+						</div>
+					</form>
+					<button class="btn btn-primary px-4 shadow-sm"
+						data-bs-toggle="modal" data-bs-target="#appointmentModal"
+						onclick="prepareAppointmentModal()">
+						<i class="bi bi-plus-circle me-2"></i>New Appointment
+					</button>
+
+				</div>
+			</div>
+
+			<div class="card shadow-sm">
+				<div class="table-responsive-custom">
+					<table
+						class="table table-hover align-middle mb-0 text-nowrap table-min-width">
+						<thead>
+							<tr>
+								<th class="ps-4"><a
+									th:href="@{/admin/appointments(page=${currentPage}, size=10, sortField='appointmentId', sortDir=${sortField == 'appointmentId' ? reverseSortDir : 'asc'})}">
+										ID <i th:if="${sortField == 'appointmentId'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/appointments(page=${currentPage}, size=10, sortField='patient.name', sortDir=${sortField == 'patient.name' ? reverseSortDir : 'asc'})}">
+										Patient <i th:if="${sortField == 'patient.name'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/appointments(page=${currentPage}, size=10, sortField='doctor.name', sortDir=${sortField == 'doctor.name' ? reverseSortDir : 'asc'})}">
+										Doctor <i th:if="${sortField == 'doctor.name'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th><a
+									th:href="@{/admin/appointments(page=${currentPage}, size=10, sortField='appointmentDate', sortDir=${sortField == 'appointmentDate' ? reverseSortDir : 'asc'})}">
+										Date <i th:if="${sortField == 'appointmentDate'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th>Slot</th>
+								<th><a
+									th:href="@{/admin/appointments(page=${currentPage}, size=10, sortField='status', sortDir=${sortField == 'status' ? reverseSortDir : 'asc'})}">
+										Status <i th:if="${sortField == 'status'}"
+										th:class="${sortDir == 'asc' ? 'bi bi-sort-up' : 'bi bi-sort-down'}"></i>
+								</a></th>
+								<th class="text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								th:each="a : ${appointmentPage != null ? appointmentPage.content : appointments}">
+								<td class="ps-4" th:text="${a.appointmentId}"></td>
+								<td th:text="${a.patient.name}" class="fw-bold"></td>
+								<td th:text="${a.doctor.name}"></td>
+								<td th:text="${a.appointmentDate}"></td>
+								<td th:text="${a.timeSlot}"></td>
+								<td><span class="badge"
+									th:classappend="${a.status.name() == 'CONFIRMED' ? 'bg-primary' : (a.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-success')}"
+									th:text="${a.status.displayName}"></span></td>
+								<td class="text-center">
+									<button class="btn btn-sm btn-outline-primary"
+										th:onclick="editAppointment([[${a.appointmentId}]], [[${a.patient.patientId}]], [[${a.doctor.doctorId}]], [[${a.appointmentDate}]], [[${a.timeSlot}]], [[${a.status}]])">
+										<i class="bi bi-pencil"></i>
+									</button> <a
+									th:href="@{/admin/appointments/delete/{id}(id=${a.appointmentId})}"
+									class="btn btn-sm btn-outline-danger"
+									onclick="return confirm('Delete appointment?')"> <i
+										class="bi bi-trash"></i>
+								</a>
+								</td>
+							</tr>
+
+							<tr
+								th:if="${(appointmentPage != null and appointmentPage.totalElements == 0) or (appointmentPage == null and #lists.isEmpty(appointments))}">
+								<td colspan="7" class="text-center py-4 text-muted">No
+									appointments found.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div
+				th:if="${appointmentPage != null and appointmentPage.totalPages > 0}"
+				class="d-flex justify-content-between align-items-center mt-3">
+				<span class="text-muted small"> Page <span
+					th:text="${currentPage + 1}">1</span> of <span
+					th:text="${appointmentPage.totalPages}">1</span> (Total <span
+					th:text="${appointmentPage.totalElements}">0</span> appointments)
+				</span>
+
+				<nav aria-label="Appointment Pagination">
+					<ul class="pagination pagination-sm mb-0">
+
+						<li class="page-item"
+							th:classappend="${appointmentPage.first ? 'disabled' : ''}"><a
+							class="page-link"
+							th:href="@{/admin/appointments(page=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Previous"> <span aria-hidden="true">&laquo;</span>
+						</a></li>
+
+						<li
+							th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
+							th:classappend="${i == currentPage ? 'active' : ''}"
+							class="page-item"><a class="page-link"
+							th:href="@{/admin/appointments(page=${i}, sortField=${sortField}, sortDir=${sortDir})}"
+							th:text="${i + 1}">1</a></li>
+
+						<li class="page-item"
+							th:classappend="${appointmentPage.last ? 'disabled' : ''}"><a
+							class="page-link"
+							th:href="@{/admin/appointments(page=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir})}"
+							aria-label="Next"> <span aria-hidden="true">&raquo;</span>
+						</a></li>
+					</ul>
+				</nav>
+			</div>
+
+		</div>
+
+		<div class="modal fade" id="patientModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<form th:action="@{/admin/patients/save}" method="post"
+						id="patientForm">
+						<div class="modal-header">
+							<h5 id="patientModalTitle">Register Patient</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+						</div>
+						<div class="modal-body">
+							<input type="hidden" name="patientId" id="p-id" />
+							<div class="mb-3">
+								<label class="form-label">Name</label><input type="text"
+									name="name" id="p-name" class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Age</label><input type="number"
+									name="age" id="p-age" class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Gender</label> <select name="gender"
+									id="p-gender" class="form-select">
+									<option value="Male">Male</option>
+									<option value="Female">Female</option>
+								</select>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Email</label><input type="email"
+									name="email" id="p-email" class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Contact</label><input type="text"
+									name="contactNumber" id="p-contact" class="form-control"
+									required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Address</label><input type="text"
+									name="address" id="p-address" class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Password</label> <input
+									type="password" name="password" id="p-password"
+									class="form-control" required />
+							</div>
+						</div>
+
+						<div class="modal-footer">
+							<button type="submit" class="btn btn-primary w-100"
+								id="patientSubmitBtn">Save Patient</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal fade" id="doctorModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<form th:action="@{/admin/doctors/save}" method="post"
+						id="doctorForm">
+						<div class="modal-header">
+							<h5 id="doctorModalTitle">Register Doctor</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+						</div>
+						<div class="modal-body">
+							<input type="hidden" name="doctorId" id="d-id" />
+							<div class="mb-3">
+								<label class="form-label">Name</label> <input type="text"
+									name="name" id="d-name" class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Specialization</label> <input
+									type="text" name="specialization" id="d-specialization"
+									class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Contact</label> <input type="text"
+									name="contactNumber" id="d-contact" class="form-control"
+									required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Email</label> <input type="email"
+									name="email" id="d-email" class="form-control" required />
+							</div>
+							<div class="mb-3" id="d-password-group">
+								<label class="form-label" id="d-password-label">Password</label>
+								<input type="password" name="password" id="d-password"
+									class="form-control" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Availability Status</label> <select
+									name="availability" id="d-availability" class="form-select">
+									<option th:each="avail : ${availabilities}" th:value="${avail}"
+										th:text="${avail.displayName}"></option>
+								</select>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button type="submit" class="btn btn-primary w-100"
+								id="doctorSubmitBtn">Save Doctor</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal fade" id="appointmentModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<form th:action="@{/admin/appointments/save}" method="post"
+						id="appointmentForm">
+						<div class="modal-header">
+							<h5 id="appointmentModalTitle">Book Appointment</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+						</div>
+						<div class="modal-body">
+							<input type="hidden" name="appointmentId" id="a-id" />
+							<div class="mb-3">
+								<label class="form-label">Patient</label> <select
+									name="patient.patientId" id="a-patient" class="form-select"
+									required>
+									<option th:each="p : ${patients}" th:value="${p.patientId}"
+										th:text="${p.name}"></option>
+								</select>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Doctor</label> <select
+									name="doctor.doctorId" id="a-doctor" class="form-select"
+									required>
+									<option th:each="d : ${doctors}" th:value="${d.doctorId}"
+										th:text="${d.name} + ' (' + ${d.specialization} + ')'"></option>
+								</select>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Date</label><input type="date"
+									name="appointmentDate" id="a-date" class="form-control"
+									required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Time Slot</label><input type="text"
+									name="timeSlot" id="a-slot" class="form-control"
+									placeholder="e.g. 10:30 AM" required />
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Status</label> <select name="status"
+									id="a-status" class="form-select">
+									<option th:each="s : ${statuses}" th:value="${s}"
+										th:text="${s.displayName}"></option>
+								</select>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button type="submit" class="btn btn-primary w-100"
+								id="appointmentSubmitBtn">Save Appointment</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

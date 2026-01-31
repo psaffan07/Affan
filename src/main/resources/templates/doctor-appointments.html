@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Doctor Dashboard | HealEase</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/animate.css}">
+    <link rel="stylesheet" th:href="@{/css/tooplate-style.css}">
+ 
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+ 
+        /* Background Wrapper */
+        .main-wrapper {
+            background: url('/images/health-center-bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+ 
+        /* Navigation Styling */
+        header {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+ 
+        .navbar-default {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            margin-bottom: 0;
+            border: none;
+        }
+ 
+        /* Centered Content Area */
+        .content-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+ 
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            width: 100%;
+            max-width: 1200px;
+        }
+ 
+        /* Table Green Theme */
+        .section-title h2 {
+            font-weight: 700;
+            color: #a5c422;
+        }
+ 
+        .section-title hr {
+            width: 60px;
+            border-top: 4px solid #a5c422;
+            margin: 10px auto 30px;
+        }
+ 
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+ 
+        .table thead.bg-green-theme {
+            background-color: #a5c422 !important;
+            color: white;
+        }
+ 
+        .table-hover tbody tr:hover {
+            background-color: rgba(165, 196, 34, 0.05);
+        }
+ 
+        .btn-consult {
+            background-color: #a5c422;
+            border: none;
+            border-radius: 4px;
+            transition: 0.3s;
+            color: white;
+        }
+ 
+        .btn-consult:hover {
+            background-color: #8da81d;
+            color: white;
+        }
+ 
+        /* Back Button Styling */
+        .btn-custom-back {
+            margin-top: 25px;
+            border-radius: 30px;
+            padding: 10px 30px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+    </style>
+</head>
+<body id="top" data-spy="scroll" data-target=".navbar-collapse" data-offset="50">
+ 
+    <div class="main-wrapper">
+        <header>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 col-sm-5">
+                        <p>Welcome to the Doctor Administration Portal</p>
+                    </div>
+                    <div class="col-md-8 col-sm-7 text-align-right">
+                        <span class="phone-icon"><i class="fa fa-phone"></i> 010-060-0160</span>
+                        <span class="date-icon"><i class="fa fa-calendar-plus-o"></i> 6:00 AM - 10:00 PM (Mon-Fri)</span>
+                        <span class="email-icon"><i class="fa fa-envelope-o"></i> <a href="#">info@HealEase.com</a></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+ 
+        <section class="navbar navbar-default navbar-static-top" role="navigation">
+            <div class="container">
+                <div class="navbar-header">
+                    <button class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                        <span class="icon icon-bar"></span>
+                        <span class="icon icon-bar"></span>
+                        <span class="icon icon-bar"></span>
+                    </button>
+                    <a href="#" class="navbar-brand"><i class="fa fa-h-square"></i>ealEase</a>
+                </div>
+                <div class="collapse navbar-collapse">
+                    <ul class="nav navbar-nav navbar-right">
+                        <li><a th:href="@{/doctor/dashboard}">Home</a></li>
+                        <li><a th:href="@{/doctor/appointments}" class="active">My Appointments</a></li>
+                        <li><a th:href="@{/doctor/patients}">Patient Records</a></li>
+                        <li class="appointment-btn">
+                            <form th:action="@{/logout}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-link" style="color: white; padding: 15px; text-decoration: none;">Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+ 
+        <div class="content-area">
+            <div class="dashboard-container">
+                <div class="section-title text-center">
+                    <h2>My Scheduled Appointments</h2>
+                    <hr>
+                </div>
+ 
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="bg-green-theme">
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Patient Name</th>
+                                <th>Symptoms</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="app : ${appointments}">
+                                <td th:text="${app.appointmentDate}" style="font-weight: 600;"></td>
+                                <td th:text="${app.timeSlot}"></td>
+                                <td th:text="${app.patient.name}"></td>
+                                <td th:text="${app.message}"></td>
+                                <td>
+                                    <span class="label"
+                                          th:classappend="${app.status.name() == 'CONFIRMED' ? 'label-success' : (app.status.name() == 'CANCELLED' ? 'label-danger' : (app.status.name() == 'COMPLETED' ? 'label-info' : 'label-warning'))}"
+                                          th:text="${app.status}"></span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:if="${app.status.name() != 'COMPLETED'}"
+                                       th:href="@{/doctor/appointments/consult/{id}(id=${app.appointmentId})}"
+                                       class="btn btn-primary btn-sm btn-consult">
+                                       <i class="fa fa-edit"></i> Consult
+                                    </a>
+ 
+                                    <button th:if="${app.status.name() == 'COMPLETED'}"
+                                            class="btn btn-sm btn-default"
+                                            disabled
+                                            style="cursor: not-allowed; opacity: 0.7;">
+                                       <i class="fa fa-check"></i> Completed
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(appointments)}">
+                                <td colspan="6" class="text-center">No appointments scheduled for you.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+ 
+                <div class="text-center">
+                    <a th:href="@{/doctor/dashboard}" class="btn btn-default btn-custom-back">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <script th:src="@{/js/jquery.js}"></script>
+    <script th:src="@{/js/bootstrap.min.js}"></script>
+    <script th:src="@{/js/jquery.sticky.js}"></script>
+    <script th:src="@{/js/wow.min.js}"></script>
+</body>
+</html>
+ 

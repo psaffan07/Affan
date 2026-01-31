@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HealEase — Sign In</title>
+ 
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+	rel="stylesheet">
+<link
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+	rel="stylesheet">
+ 
+<style>
+:root {
+	--mt-primary: #a5c422;
+	--mt-dark: #393939;
+}
+ 
+body {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: linear-gradient(rgba(255, 255, 255, 0.4),
+		rgba(255, 255, 255, 0.4)), url("/images/Bg-Image.jpg");
+	background-size: cover;
+	background-position: center;
+	background-attachment: fixed;
+}
+ 
+main {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem 0;
+}
+ 
+.login-container {
+	width: 100%;
+	max-width: 500px;
+}
+ 
+.card.custom-card {
+	border: none;
+	box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.2);
+	border-radius: 1.5rem;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.85);
+	backdrop-filter: blur(12px);
+}
+ 
+.role-toggler {
+	background: rgba(0, 0, 0, 0.05);
+	padding: 4px;
+	border-radius: 0.75rem;
+	display: flex;
+	margin-bottom: 2rem;
+}
+ 
+.role-toggler input {
+	display: none;
+}
+ 
+.role-toggler label {
+	flex: 1;
+	text-align: center;
+	padding: 8px;
+	cursor: pointer;
+	border-radius: 0.5rem;
+	transition: 0.3s;
+	font-weight: 600;
+	color: #4b5563;
+	margin: 0;
+}
+ 
+.role-toggler input:checked+label {
+	background: white;
+	color: var(--mt-primary);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+ 
+.form-control {
+	padding: 0.8rem 1rem;
+	border-radius: 0.5rem;
+	background: rgba(255, 255, 255, 0.9);
+}
+ 
+.form-control:focus {
+	border-color: var(--mt-primary);
+	box-shadow: 0 0 0 0.25rem rgba(165, 196, 34, .25);
+}
+ 
+.input-group-text {
+	background-color: rgba(248, 249, 250, 0.8);
+	border-radius: 0.5rem 0 0 0.5rem;
+}
+ 
+.btn-primary {
+	background-color: var(--mt-primary);
+	border-color: var(--mt-primary);
+	padding: 0.8rem;
+	font-weight: 600;
+	border-radius: 0.5rem;
+}
+ 
+.btn-primary:hover {
+	background-color: #8ea81d;
+	border-color: #8ea81d;
+}
+ 
+.bg-primary {
+	background-color: var(--mt-primary) !important;
+}
+ 
+.text-primary {
+	color: var(--mt-primary) !important;
+}
+ 
+.navbar {
+	background: rgba(255, 255, 255, 0.9) !important;
+	backdrop-filter: blur(5px);
+}
+ 
+footer {
+	background: rgba(255, 255, 255, 0.9);
+	padding: 1.5rem 0;
+	color: #6c757d;
+}
+</style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Elements
+        const togglePwdBtn = document.getElementById('togglePwd');
+        const pwdInput = document.getElementById('password');
+        const portalTitle = document.getElementById('portalTitle');
+        const userRoleInput = document.getElementById('userRole');
+        const signupContainer = document.getElementById('signupContainer');
+        const roleRadios = document.querySelectorAll('input[name="role_selector"]');
+        const roleToggler = document.querySelector('.role-toggler'); // The container for buttons
+
+        // 1. Password Visibility Toggle
+        togglePwdBtn.addEventListener('click', () => {
+            const isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            togglePwdBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        });
+
+        // 2. Updated Function to Update UI based on Role
+        function updateUI(role, hideOtherOptions = false) {
+            // Update Hidden Input Value (Critical for Backend)
+            userRoleInput.value = role;
+
+            // Update Header Text and Page Title
+            if (role === 'doctor') {
+                portalTitle.innerText = 'Doctor Portal';
+                document.title = 'HealEase — Doctor Sign In';
+            } else if (role === 'admin') {
+                portalTitle.innerText = 'Admin Portal';
+                document.title = 'HealEase — Admin Sign In';
+            } else {
+                portalTitle.innerText = 'Patient Portal';
+                document.title = 'HealEase — Patient Sign In';
+            }
+
+            // Hide/Show Signup Link (Only Patients can self-register)
+            if (role === 'patient') {
+                signupContainer.classList.remove('d-none');
+            } else {
+                signupContainer.classList.add('d-none');
+            }
+
+            // Visually check the correct radio button
+            const radioToCheck = document.querySelector(`input[value="${role}"]`);
+            if(radioToCheck) {
+                radioToCheck.checked = true;
+            }
+
+            // 🚨 THE FIX: Hide the other role options if redirected from Landing Page
+            if (hideOtherOptions) {
+                roleToggler.style.display = 'none'; // Completely hides the switch bar
+            }
+        }
+
+        // 3. Listen for Manual Radio Clicks (if user types /login manually)
+        roleRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                updateUI(e.target.value, false);
+            });
+        });
+
+        // 4. Check URL Parameter on Load (e.g., login?role=doctor)
+        const params = new URLSearchParams(window.location.search);
+        const roleParam = params.get('role');
+        
+        if (roleParam && ['patient', 'doctor', 'admin'].includes(roleParam)) {
+            // true means we hide the selection buttons
+            updateUI(roleParam, true);
+        }
+    });
+    </script>
+<body>
+ 
+	<nav class="navbar navbar-expand-lg border-bottom">
+		<div class="container py-2">
+			<a class="navbar-brand fw-bold" href="/"> <i
+				class="fa fa-h-square text-primary" aria-hidden="true"></i><span
+				class="text-dark fw-bold">ealEase</span>
+			</a>
+		</div>
+	</nav>
+ 
+	<main class="container">
+		<div class="login-container">
+			<div class="card custom-card">
+				<div class="bg-primary p-4 text-center text-white">
+					<h2 class="h4 mb-0" id="portalTitle">Patient Portal</h2>
+					<p class="small mb-0 opacity-75">Secure Access to your
+						Healthcare</p>
+				</div>
+ 
+				<div class="card-body p-4 p-md-5">
+					<div class="role-toggler">
+						<input type="radio" name="role_selector" id="rolePatient"
+							value="patient" checked> <label for="rolePatient">Patient</label>
+ 
+						<input type="radio" name="role_selector" id="roleDoctor"
+							value="doctor"> <label for="roleDoctor">Doctor</label>
+							
+						<input type="radio" name="role_selector" id="roleAdmin"
+        					value="admin"> <label for="roleAdmin">Admin</label>
+					</div>
+ 
+					<div th:if="${param.error}" class="alert alert-danger" role="alert">
+						<span th:if="${param.error[0] == 'role_mismatch'}">
+							Authentication failed: Your credentials do not match the selected
+							portal role. </span> <span th:unless="${param.error[0] == 'role_mismatch'}">
+							Invalid username or password. </span>
+					</div>
+ 
+					<form th:action="@{/authenticate}" method="post">
+						<input type="hidden" name="userRole" id="userRole" value="patient" />
+ 
+						<div class="mb-4">
+							<label class="form-label fw-semibold" for="username">Email
+								Address</label>
+							<div class="input-group">
+								<span class="input-group-text"><i class="bi bi-envelope"></i></span>
+								<input type="email" class="form-control" id="username"
+									name="email" placeholder="name@example.com" required
+									autocomplete="username" />
+							</div>
+						</div>
+ 
+						<div class="mb-3">
+							<label class="form-label fw-semibold" for="password">Password</label>
+							<div class="input-group">
+								<span class="input-group-text"><i
+									class="bi bi-shield-lock"></i></span> <input type="password"
+									class="form-control" id="password" name="password"
+									placeholder="••••••••" required autocomplete="current-password" />
+								<button class="btn btn-outline-secondary" type="button"
+									id="togglePwd">
+									<i class="bi bi-eye"></i>
+								</button>
+							</div>
+						</div>
+ 
+						<button type="submit"
+							class="btn-primary btn w-100 mb-3 text-white">Sign In</button>
+ 
+						<div class="text-center" id="signupContainer">
+							<p class="small text-muted mb-0">
+								Don't have an account? <a th:href="@{/signup}"
+									class="text-primary fw-bold text-decoration-none">Create
+									now</a>
+							</p>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</main>
+ 
+	<footer class="mt-auto border-top">
+		<div class="container text-center small">© 2026 HealEase. All
+			rights reserved.</div>
+	</footer>
+ 
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	
+	<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Elements
+        const togglePwdBtn = document.getElementById('togglePwd');
+        const pwdInput = document.getElementById('password');
+        const portalTitle = document.getElementById('portalTitle');
+        const userRoleInput = document.getElementById('userRole');
+        const signupContainer = document.getElementById('signupContainer');
+        const roleRadios = document.querySelectorAll('input[name="role_selector"]');
+ 
+        // 1. Password Visibility Toggle
+        togglePwdBtn.addEventListener('click', () => {
+            const isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            togglePwdBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        });
+ 
+        // 2. Function to Update UI based on Role
+        function updateUI(role) {
+            // Update Hidden Input Value (Critical for Backend)
+            userRoleInput.value = role;
+ 
+            // Update Header Text
+            if (role === 'doctor') {
+                portalTitle.innerText = 'Doctor Portal';
+            } else if (role === 'admin') {
+                portalTitle.innerText = 'Admin Portal';
+            } else {
+                portalTitle.innerText = 'Patient Portal';
+            }
+ 
+            // Hide/Show Signup Link (Only Patients can self-register usually)
+            if (role === 'patient') {
+                signupContainer.classList.remove('d-none');
+            } else {
+                signupContainer.classList.add('d-none');
+            }
+ 
+            // Visually check the radio button
+            const radioToCheck = document.querySelector(`input[value="${role}"]`);
+            if(radioToCheck) {
+                radioToCheck.checked = true;
+            }
+        }
+ 
+        // 3. Listen for Manual Radio Clicks
+        roleRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                updateUI(e.target.value);
+            });
+        });
+ 
+        // 4. Check URL Parameter on Load (e.g., login?role=doctor)
+        const params = new URLSearchParams(window.location.search);
+        const roleParam = params.get('role');
+        
+        // If a valid role is found in URL, switch to it immediately
+        if (roleParam && ['patient', 'doctor', 'admin'].includes(roleParam)) {
+            updateUI(roleParam);
+        }
+    });
+  </script>
+</body>
+</html>
